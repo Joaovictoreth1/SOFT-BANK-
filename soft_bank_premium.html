@@ -147,7 +147,7 @@
             background-clip: text;
         }
 
-        .nav-hidden { transform: translate(-50%, 150%) !important; }
+        .nav-hidden:not(:focus-within) { transform: translate(-50%, 150%) !important; }
     </style>
 </head>
 <body class="font-sans relative selection:bg-accent selection:text-background">
@@ -156,9 +156,9 @@
     <div class="mouse-glow" id="mouseGlow" aria-hidden="true"></div>
 
     <!-- Floating Nav -->
-    <nav class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 w-auto transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" id="bottom-nav">
+    <nav class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 w-auto transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" id="bottom-nav" aria-label="Navegação principal">
         <div class="glass-nav rounded-full p-2 flex items-center gap-2 shadow-2xl">
-            <a href="#" class="w-10 h-10 rounded-full flex items-center justify-center text-textMain bg-white/5 hover:bg-white/15 transition-all shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
+            <a href="#" aria-label="Início" class="w-10 h-10 rounded-full flex items-center justify-center text-textMain bg-white/5 hover:bg-white/15 transition-all shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
                 <i class="ph-fill ph-house text-lg"></i>
             </a>
             <div class="h-6 w-px bg-white/10 mx-1 hidden md:block"></div>
