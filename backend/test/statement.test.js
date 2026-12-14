@@ -17,6 +17,9 @@ test('extrato cruza busca normalizada com filtros e produz dados do comprovante'
   assert.equal(sale.detail.id, '#1');
   assert.equal(sale.detail.mode, 'Crédito parcelado · 2x');
   assert.equal(filterStatement(entries, 'todas', 'R$ 1.000,00').length, 1);
+  for (const query of ['1000,00', '1.000,00', 'R$ 1000,00']) {
+    assert.deepEqual(filterStatement(entries, 'todas', query).map(({ item }) => item.id), [1]);
+  }
   assert.equal(filterStatement(entries, 'saque', 'repasse diario').length, 1);
   assert.deepEqual(filterStatement(entries, 'pix', 'repasse'), []);
   assert.deepEqual(filterStatement(entries, 'todas', 'inexistente'), []);

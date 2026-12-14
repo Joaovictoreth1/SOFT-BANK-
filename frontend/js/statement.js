@@ -25,7 +25,9 @@ export function filterStatement(transactions, filter, search) {
       : item.tipo === 'venda' && item.modalidade === filter);
     if (!matchesType) return [];
     const detail = describeMovement(item);
-    const content = [...Object.values(detail), item.bandeira, item.descricao].join(' ');
+    const ungroupedAmounts = [detail.gross, formatBRL(item.valor_taxa), detail.net]
+      .map((amount) => amount.replaceAll('.', ''));
+    const content = [...Object.values(detail), item.bandeira, item.descricao, ...ungroupedAmounts].join(' ');
     return !query || searchable(content).includes(query) ? [{ item, detail }] : [];
   });
 }
