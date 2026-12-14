@@ -2,13 +2,13 @@
 <html lang="pt-BR" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Soft Bank | Premium Payments</title>
     <meta name="description" content="A maquininha de cartão definitiva. Design premium, dinheiro na hora e taxas imbatíveis.">
     <meta name="theme-color" content="#040709">
     
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">11312
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     
@@ -148,6 +148,21 @@
         }
 
         .nav-hidden:not(:focus-within) { transform: translate(-50%, 150%) !important; }
+
+        a:focus-visible, button:focus-visible {
+            outline: 2px solid #9aea62;
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto !important; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .reveal { opacity: 1 !important; transform: none !important; }
+        }
     </style>
 </head>
 <body class="font-sans relative selection:bg-accent selection:text-background">
@@ -179,11 +194,17 @@
             </div>
             <span class="font-bold text-xl tracking-tight text-textMain">SoftBank.</span>
         </a>
-        <div class="flex gap-6 items-center">
-            <a href="#" class="text-sm font-medium text-textMuted hover:text-textMain transition-colors hidden md:block">Entrar na conta</a>
-            <button class="w-10 h-10 rounded-full bg-surfaceLight flex items-center justify-center border border-white/5 hover:border-white/20 transition-all">
-                <i class="ph ph-list text-xl"></i>
+        <div class="flex gap-6 items-center relative">
+            <a href="#pedir" class="text-sm font-medium text-textMuted hover:text-textMain transition-colors hidden md:block">Entrar na conta</a>
+            <button type="button" id="menu-toggle" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="quick-menu" class="w-10 h-10 rounded-full bg-surfaceLight flex items-center justify-center border border-white/5 hover:border-white/20 transition-all">
+                <i class="ph ph-list text-xl" aria-hidden="true"></i>
             </button>
+            <div id="quick-menu" hidden class="glass-panel absolute right-0 top-14 w-56 rounded-2xl p-2 flex flex-col gap-1 z-50">
+                <a href="#produtos" class="px-4 py-2.5 rounded-xl text-sm font-medium text-textMuted hover:text-textMain hover:bg-white/5 transition-colors">Soluções</a>
+                <a href="#app" class="px-4 py-2.5 rounded-xl text-sm font-medium text-textMuted hover:text-textMain hover:bg-white/5 transition-colors">O App</a>
+                <a href="#faq" class="px-4 py-2.5 rounded-xl text-sm font-medium text-textMuted hover:text-textMain hover:bg-white/5 transition-colors">FAQ</a>
+                <a href="#pedir" class="px-4 py-2.5 rounded-xl text-sm font-bold text-accent hover:bg-accent/10 transition-colors">Pedir agora</a>
+            </div>
         </div>
     </header>
 
@@ -592,9 +613,9 @@
         <div class="max-w-7xl mx-auto border-t border-white/5 pt-8 flex flex-col md:flex-row items-center justify-between gap-6">
             <p class="text-sm text-textMuted">© 2026 Soft Bank Pagamentos. CNPJ: 00.000.000/0001-00.</p>
             <div class="flex gap-4">
-                <a href="#" class="w-10 h-10 rounded-full bg-surfaceLight border border-white/5 flex items-center justify-center text-textMuted hover:text-white hover:border-white/20 transition-all"><i class="ph-fill ph-instagram-logo text-lg"></i></a>
-                <a href="#" class="w-10 h-10 rounded-full bg-surfaceLight border border-white/5 flex items-center justify-center text-textMuted hover:text-white hover:border-white/20 transition-all"><i class="ph-fill ph-twitter-logo text-lg"></i></a>
-                <a href="#" class="w-10 h-10 rounded-full bg-surfaceLight border border-white/5 flex items-center justify-center text-textMuted hover:text-white hover:border-white/20 transition-all"><i class="ph-fill ph-linkedin-logo text-lg"></i></a>
+                <a href="#" aria-label="Instagram do Soft Bank" class="w-10 h-10 rounded-full bg-surfaceLight border border-white/5 flex items-center justify-center text-textMuted hover:text-white hover:border-white/20 transition-all"><i class="ph-fill ph-instagram-logo text-lg" aria-hidden="true"></i></a>
+                <a href="#" aria-label="Twitter do Soft Bank" class="w-10 h-10 rounded-full bg-surfaceLight border border-white/5 flex items-center justify-center text-textMuted hover:text-white hover:border-white/20 transition-all"><i class="ph-fill ph-twitter-logo text-lg" aria-hidden="true"></i></a>
+                <a href="#" aria-label="LinkedIn do Soft Bank" class="w-10 h-10 rounded-full bg-surfaceLight border border-white/5 flex items-center justify-center text-textMuted hover:text-white hover:border-white/20 transition-all"><i class="ph-fill ph-linkedin-logo text-lg" aria-hidden="true"></i></a>
             </div>
         </div>
     </footer>
@@ -606,8 +627,9 @@
             // Mouse Glow
             const glow = document.getElementById('mouseGlow');
             const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            if (!isTouchDevice) {
+            if (!isTouchDevice && !prefersReducedMotion) {
                 let mouseX = 0, mouseY = 0, isTracking = false;
                 document.addEventListener('mousemove', (e) => {
                     mouseX = e.clientX; mouseY = e.clientY;
@@ -623,6 +645,34 @@
                 document.addEventListener('mouseleave', () => glow.style.opacity = '0');
                 setTimeout(() => { if(document.hasFocus()) glow.style.opacity = '1'; }, 1000);
             } else { glow.style.display = 'none'; }
+
+            // Header Quick Menu
+            const menuToggle = document.getElementById('menu-toggle');
+            const quickMenu = document.getElementById('quick-menu');
+            if (menuToggle && quickMenu) {
+                const closeMenu = () => {
+                    quickMenu.hidden = true;
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                };
+                menuToggle.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    const opening = quickMenu.hidden;
+                    quickMenu.hidden = !opening;
+                    menuToggle.setAttribute('aria-expanded', String(opening));
+                });
+                quickMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+                document.addEventListener('click', (event) => {
+                    if (!quickMenu.hidden && !quickMenu.contains(event.target) && event.target !== menuToggle) {
+                        closeMenu();
+                    }
+                });
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && !quickMenu.hidden) {
+                        closeMenu();
+                        menuToggle.focus();
+                    }
+                });
+            }
 
             // Smart Nav
             let lastScrollTop = 0;
@@ -640,7 +690,7 @@
             // 3D Tilt Cards
             const tiltCards = document.querySelectorAll('.tilt-card');
             tiltCards.forEach(card => {
-                if(isTouchDevice) return; 
+                if (isTouchDevice || prefersReducedMotion) return;
                 card.addEventListener('mousemove', e => {
                     const rect = card.getBoundingClientRect();
                     const x = e.clientX - rect.left; const y = e.clientY - rect.top;
@@ -655,15 +705,19 @@
             });
 
             // Scroll Reveal
-            const observer = new IntersectionObserver((entries, obs) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        obs.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.1 });
-            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            if (prefersReducedMotion) {
+                document.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+            } else {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            }
 
             // FAQ Accordion
             const faqButtons = document.querySelectorAll('.faq-btn');
@@ -704,6 +758,14 @@
                     }
                 });
             });
+            window.addEventListener('resize', () => {
+                faqButtons.forEach(btn => {
+                    if (btn.getAttribute('aria-expanded') === 'true') {
+                        const content = document.getElementById(btn.getAttribute('aria-controls'));
+                        if (content) content.style.maxHeight = content.scrollHeight + 50 + 'px';
+                    }
+                });
+            }, { passive: true });
         });
     </script>
 </body>
