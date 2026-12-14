@@ -148,6 +148,16 @@
         }
 
         .nav-hidden:not(:focus-within) { transform: translate(-50%, 150%) !important; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto !important; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .reveal { opacity: 1 !important; transform: none !important; }
+        }
     </style>
 </head>
 <body class="font-sans relative selection:bg-accent selection:text-background">
@@ -606,8 +616,9 @@
             // Mouse Glow
             const glow = document.getElementById('mouseGlow');
             const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            if (!isTouchDevice) {
+            if (!isTouchDevice && !prefersReducedMotion) {
                 let mouseX = 0, mouseY = 0, isTracking = false;
                 document.addEventListener('mousemove', (e) => {
                     mouseX = e.clientX; mouseY = e.clientY;
@@ -640,7 +651,7 @@
             // 3D Tilt Cards
             const tiltCards = document.querySelectorAll('.tilt-card');
             tiltCards.forEach(card => {
-                if(isTouchDevice) return; 
+                if (isTouchDevice || prefersReducedMotion) return;
                 card.addEventListener('mousemove', e => {
                     const rect = card.getBoundingClientRect();
                     const x = e.clientX - rect.left; const y = e.clientY - rect.top;
@@ -655,15 +666,19 @@
             });
 
             // Scroll Reveal
-            const observer = new IntersectionObserver((entries, obs) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        obs.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.1 });
-            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            if (prefersReducedMotion) {
+                document.querySelectorAll('.reveal').forEach(el => el.classList.add('active'));
+            } else {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+            }
 
             // FAQ Accordion
             const faqButtons = document.querySelectorAll('.faq-btn');
