@@ -1,7 +1,8 @@
 import {
-  apiRequest, calculateFee, clearToken, formatBRL, formatDateTime, formatPercent,
+  apiRequest, calculateFee, clearToken, formatBRL, formatPercent,
   getToken, maskDocument, moneyInput, setupInstallments, showToast
 } from './api.js';
+import { filterStatement } from './statement.js';
 
 const $ = (selector) => document.querySelector(selector);
 const sale = $('#sale-form');
@@ -9,9 +10,13 @@ const withdrawal = $('#withdrawal-form');
 const dialog = $('#withdrawal-dialog');
 const installments = setupInstallments(sale);
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
-const modes = { debito: 'Débito', credito_1x: 'Crédito 1x', credito_parcelado: 'Crédito parcelado', pix: 'Pix' };
+const demoCard = '4532 0000 0000 8910';
+const maskedCard = '4532 •••• •••• 8910';
 let transactions = [];
 let filter = 'todas';
+let search = '';
+let balance = null;
+let balanceHidden = false;
 
 function node(tag, value, className) {
   const element = document.createElement(tag);
@@ -20,18 +25,39 @@ function node(tag, value, className) {
   return element;
 }
 
+function openReceipt(item, detail) {
+  const fields = {
+    'ID da transação': detail.id, 'Data / hora': detail.date, Tipo: detail.type,
+    Modalidade: detail.mode, Bandeira: item.bandeira, 'Valor bruto': detail.gross,
+    'Taxa aplicada': detail.fee, 'Valor líquido': detail.net
+  };
+  $('#receipt-details').replaceChildren(...Object.entries(fields).map(([label, value]) => {
+    const row = node('div', undefined, label === 'Valor líquido' ? 'amount-total' : undefined);
+    row.append(node('dt', label), node('dd', value));
+    return row;
+  }));
+  $('#receipt-dialog').showModal();
+}
+
 function renderStatement() {
-  const visible = transactions.filter(({ tipo, modalidade }) =>
-    filter === 'todas' || (filter === 'saque' ? tipo === 'saque' : tipo === 'venda' && modalidade === filter));
-  const rows = visible.map((item) => {
-    const row = node('tr');
-    const type = node('td', item.tipo === 'saque' ? 'Saque' : 'Venda');
+  const rows = filterStatement(transactions, filter, search).map(({ item, detail }) => {
+    const row = node('tr', undefined, 'receipt-row');
+    const type = node('td');
+    const trigger = node('button', undefined, 'receipt-trigger');
+    trigger.type = 'button';
+    trigger.setAttribute('aria-label', `Comprovante: ${detail.type} ${detail.id}`);
+    const icon = node('i', undefined, `ph ${item.tipo === 'saque' ? 'ph-arrow-up-right' : item.modalidade === 'pix' ? 'ph-qr-code' : 'ph-credit-card'}`);
+    icon.setAttribute('aria-hidden', 'true');
+    trigger.append(icon, document.createTextNode(detail.type));
+    type.append(trigger);
     if (item.tipo === 'saque') type.append(node('small', item.descricao));
-    const mode = modes[item.modalidade] + (item.parcelas > 1 ? ` · ${item.parcelas}x` : '');
-    row.append(node('td', formatDateTime(item.created_at)), type, node('td', mode), node('td', item.bandeira),
-      node('td', formatBRL(item.valor_bruto)),
-      node('td', `${formatPercent(item.taxa_percentual)} · ${formatBRL(item.valor_taxa)}`),
-      node('td', formatBRL(item.valor_liquido), item.tipo === 'saque' ? 'negative' : undefined));
+    row.append(node('td', detail.date), type, node('td', detail.mode), node('td', item.bandeira),
+      node('td', detail.gross), node('td', detail.fee),
+      node('td', detail.net, item.tipo === 'saque' ? 'negative' : undefined));
+    row.addEventListener('click', () => {
+      trigger.focus();
+      openReceipt(item, detail);
+    });
     return row;
   });
   $('#statement-rows').replaceChildren(...rows);
@@ -83,7 +109,16 @@ function renderChart() {
 }
 
 function renderAccount(summary) {
-  for (const [key, value] of Object.entries(summary)) document.getElementById(key).textContent = formatBRL(value);
+  const { saldo_atual, ...totals } = summary;
+  balance = saldo_atual;
+  renderBalance();
+  for (const [key, value] of Object.entries(totals)) document.getElementById(key).textContent = formatBRL(value);
+  const withdrawals = transactions.filter(({ tipo }) => tipo === 'saque').length;
+  $('#sales-count').textContent = `${transactions.length - withdrawals} vendas`;
+  $('#withdrawal-count').textContent = `${withdrawals} saques`;
+  const share = (value) => totals.total_bruto ? `${formatPercent(value / totals.total_bruto * 100)} do bruto` : 'Sem vendas';
+  $('#fee-ratio').textContent = share(totals.total_taxas);
+  $('#net-ratio').textContent = share(totals.total_liquido);
   renderStatement();
   renderChart();
 }
@@ -139,7 +174,8 @@ function bindMovement(form, errorField, path, readBody, onSuccess) {
     try {
       const body = readBody(Object.fromEntries(new FormData(form)));
       const { saldo_atual } = await apiRequest(path, { method: 'POST', body });
-      $('#saldo_atual').textContent = formatBRL(saldo_atual);
+      balance = saldo_atual;
+      renderBalance();
       form.reset();
       onSuccess();
       try {
@@ -177,10 +213,10 @@ bindMovement(withdrawal, $('#withdrawal-error'), '/saques', (body) => ({
   showToast('Transferência Pix simulada concluída.');
 });
 
-$('#open-withdrawal').addEventListener('click', () => {
+document.querySelectorAll('[data-withdrawal]').forEach((button) => button.addEventListener('click', () => {
   $('#withdrawal-error').textContent = '';
   dialog.showModal();
-});
+}));
 $('#close-withdrawal').addEventListener('click', () => dialog.close());
 $('#filters').addEventListener('click', (event) => {
   const button = event.target.closest('[data-filter]');
@@ -189,6 +225,83 @@ $('#filters').addEventListener('click', (event) => {
   $('#filters').querySelectorAll('button').forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
   renderStatement();
 });
+
+const searchFields = [$('#quick-search'), $('#statement-search')];
+searchFields.forEach((field) => field.addEventListener('input', () => {
+  searchFields.forEach((other) => { if (field !== other) other.value = field.value; });
+  search = field.value;
+  renderStatement();
+}));
+$('#quick-search').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') $('#statement-search').focus();
+});
+
+const balanceToggle = $('#toggle-balance');
+function renderBalance() {
+  $('#saldo_atual').textContent = balanceHidden ? 'R$ •••••' : balance === null ? '—' : formatBRL(balance);
+}
+function setEye(button, hidden) {
+  button.querySelector('i').className = `ph ph-eye${hidden ? '-slash' : ''}`;
+}
+balanceToggle.addEventListener('click', () => {
+  balanceHidden = !balanceHidden;
+  balanceToggle.setAttribute('aria-pressed', String(balanceHidden));
+  balanceToggle.setAttribute('aria-label', balanceHidden ? 'Mostrar saldo' : 'Ocultar saldo');
+  setEye(balanceToggle, balanceHidden);
+  renderBalance();
+});
+const cardToggle = $('#toggle-card');
+cardToggle.addEventListener('click', () => {
+  const showNumber = cardToggle.getAttribute('aria-pressed') === 'false';
+  cardToggle.setAttribute('aria-pressed', String(showNumber));
+  cardToggle.querySelector('span').textContent = showNumber ? 'Ocultar número' : 'Mostrar número';
+  setEye(cardToggle, showNumber);
+  $('#card-number').textContent = showNumber ? demoCard : maskedCard;
+});
+$('#copy-card').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(demoCard.replaceAll(' ', ''));
+    showToast('Número demonstrativo copiado.');
+  } catch {
+    showToast('Não foi possível copiar o número demonstrativo.', 'error');
+  }
+});
+
+const sidebar = $('#bank-sidebar');
+const openSidebar = $('#open-sidebar');
+const closeSidebar = $('#close-sidebar');
+const main = $('#bank-main');
+const desktop = matchMedia('(min-width: 64rem)');
+function setSidebar(open, restoreFocus = false) {
+  const drawer = open && !desktop.matches;
+  sidebar.inert = !desktop.matches && !drawer;
+  sidebar.classList.toggle('drawer-open', drawer);
+  closeSidebar.hidden = !drawer;
+  main.inert = drawer;
+  openSidebar.setAttribute('aria-expanded', String(drawer));
+  if (drawer) sidebar.querySelector('nav a').focus();
+  else if (restoreFocus) openSidebar.focus();
+}
+openSidebar.addEventListener('click', () => setSidebar(true));
+closeSidebar.addEventListener('click', () => setSidebar(false, true));
+desktop.addEventListener('change', () => setSidebar(false));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !closeSidebar.hidden) setSidebar(false, true);
+});
+const nav = $('#bank-nav');
+function updateNav() {
+  const hash = location.hash || '#visao-geral';
+  nav.querySelectorAll('a').forEach((link) => {
+    if (link.hash === hash) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+}
+nav.addEventListener('click', (event) => {
+  if (event.target.closest('a') && !desktop.matches) setSidebar(false, true);
+});
+window.addEventListener('hashchange', updateNav);
+updateNav();
+setSidebar(false);
 
 function logout() {
   clearToken();
@@ -202,7 +315,11 @@ async function start() {
   try {
     const [{ cliente }, { pedidos }] = await Promise.all([apiRequest('/auth/me'), apiRequest('/pedidos'), refreshStatement()]);
     $('#merchant-name').textContent = cliente.nome;
-    $('#merchant-document').textContent = `${cliente.documento.length === 14 ? 'CNPJ' : 'CPF'}: ${maskDocument(cliente.documento)}`;
+    const business = cliente.documento.length === 14;
+    $('#merchant-document').textContent = `${business ? 'CNPJ' : 'CPF'}: ${maskDocument(cliente.documento)}`;
+    $('#card-holder').textContent = cliente.nome;
+    $('#account-badge span').textContent = business ? 'PJ · Sessão verificada' : 'PF · Sessão verificada';
+    $('#account-badge').hidden = false;
     renderMachines(pedidos);
     previewSale();
     $('#logout').hidden = false;

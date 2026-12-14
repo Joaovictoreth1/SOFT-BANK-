@@ -12,12 +12,23 @@
 </head>
 <body class="app-page">
     <div class="noise-overlay" aria-hidden="true"></div>
-    <main class="page-shell order-shell">
+    <main class="page-shell onboarding">
         <header class="page-header">
-            <a class="brand" href="/"><i class="ph-fill ph-bank"></i> SoftBank.</a>
+            <a class="bank-brand" href="/"><i class="ph-fill ph-bank"></i><span>SoftBank<span>.</span></span></a>
             <a href="/login">Já tenho uma conta</a>
         </header>
-        <section class="glass-panel panel" id="order-panel">
+        <div class="onboarding-grid">
+        <aside class="onboarding-showcase glass-panel panel">
+            <p class="eyebrow">Maquininhas • Soft Bank</p>
+            <h2>Receba na hora. <em>Venda do seu jeito.</em></h2>
+            <p class="muted">Escolha seu modelo e acompanhe o pedido direto do painel.</p>
+            <div class="terminal showcase-terminal" aria-hidden="true">
+                <div class="terminal-screen"><span class="eyebrow">Soft 4G</span><i class="ph ph-contactless-payment"></i><strong>Pronta para vender</strong><small class="muted">Crédito · Débito · Pix</small></div>
+                <div class="terminal-keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>×</span><span>0</span><span>✓</span></div>
+            </div>
+            <ul class="trust-badges"><li><i class="ph ph-shield-check"></i> Senha protegida</li><li><i class="ph ph-lightning"></i> Pix 24/7 na demo</li><li><i class="ph ph-check"></i> Sem aluguel</li></ul>
+        </aside>
+        <section class="glass-panel panel onboarding-form" id="order-panel">
             <p class="eyebrow">Pedido de maquininha</p>
             <h1 class="section-title">Escolha sua <em>Soft Bank</em></h1>
             <p class="muted">Crie sua conta e receba um protocolo de acompanhamento. Use somente dados fictícios.</p>
@@ -37,12 +48,13 @@
                 <button class="button primary" type="submit">Confirmar pedido <i class="ph-bold ph-arrow-right"></i></button>
             </form>
         </section>
-        <section class="glass-panel panel" id="order-success" hidden>
+        <section class="glass-panel panel onboarding-form" id="order-success" hidden>
             <p class="eyebrow"><i class="ph-fill ph-check-circle"></i> Pedido confirmado</p>
             <h2 class="section-title" tabindex="-1">Sua maquininha foi solicitada</h2>
             <p>Protocolo de rastreio: <strong class="protocol" id="order-protocol"></strong></p>
             <div class="actions"><a class="button primary" href="/dashboard">Ir para o painel</a><a class="button" href="/">Voltar ao início</a></div>
         </section>
+        </div>
     </main>
 </body>
 </html>

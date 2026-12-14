@@ -5,6 +5,10 @@ const { documento, telefone } = form.elements;
 const documentError = document.querySelector('#document-error');
 const errorMessage = document.querySelector('#order-error');
 const submit = form.querySelector('[type="submit"]');
+const requestedModel = new URLSearchParams(location.search).get('modelo');
+for (const option of form.elements.modelo) {
+  if (option.value === requestedModel) option.checked = true;
+}
 
 function checkDocument() {
   const invalid = Boolean(documento.value) && !validDocument(documento.value);
