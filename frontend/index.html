@@ -288,7 +288,6 @@
         </div>
     </section>
 
-    <!-- App / Digital Account Section -->
     <section id="simulador" class="py-24 px-4 relative">
         <div class="glass-panel calculator">
             <div>
@@ -296,7 +295,13 @@
                 <h2 class="section-title">Simulador de <em>Taxas e Rendimentos</em></h2>
                 <p class="muted">Veja quanto cai na sua conta em cada modalidade.</p>
                 <form id="simulator-form" class="form-grid">
-                    <label>Valor da venda (R$)<input name="valor_bruto" inputmode="decimal" placeholder="100,00" aria-describedby="simulator-error"></label>
+                    <label>Valor da venda (R$)<input name="valor_bruto" inputmode="decimal" placeholder="1.000,00" aria-describedby="simulator-error"></label>
+                    <div class="actions amount-presets" role="group" aria-label="Valores rápidos">
+                        <button class="filter-button" type="button" data-amount="100,00" aria-pressed="false">R$ 100</button>
+                        <button class="filter-button" type="button" data-amount="500,00" aria-pressed="false">R$ 500</button>
+                        <button class="filter-button" type="button" data-amount="1.000,00" aria-pressed="false">R$ 1.000</button>
+                        <button class="filter-button" type="button" data-amount="5.000,00" aria-pressed="false">R$ 5.000</button>
+                    </div>
                     <label>Modalidade<select name="modalidade">
                         <option value="debito">Débito · 0,99%</option><option value="credito_1x">Crédito 1x · 2,49%</option>
                         <option value="credito_parcelado">Crédito parcelado · 2x a 12x</option><option value="pix">Pix · 0,00%</option>
@@ -306,17 +311,45 @@
                 </form>
             </div>
             <div class="calculator-result">
+                <p class="eyebrow">Resumo da venda</p>
                 <dl class="amount-list" aria-live="polite">
                     <div><dt>Valor bruto</dt><dd id="sim-gross">—</dd></div>
                     <div><dt>Taxa aplicada</dt><dd id="sim-rate">—</dd></div>
                     <div><dt>Valor da taxa</dt><dd id="sim-fee">—</dd></div>
                     <div class="amount-total"><dt>Valor líquido na hora</dt><dd id="sim-net">—</dd></div>
                 </dl>
+                <div class="fee-breakdown" id="fee-breakdown" hidden>
+                    <div class="fee-track" aria-hidden="true"><span id="net-share"></span></div>
+                    <div class="fee-legend"><span>Valor líquido</span><span>Taxa</span></div>
+                </div>
                 <a class="button primary" href="/pedir">Pedir minha maquininha <i class="ph-bold ph-arrow-right"></i></a>
             </div>
         </div>
     </section>
 
+    <section id="maquininhas" class="product-compare px-4 py-20">
+        <p class="eyebrow">Duas formas de vender</p>
+        <h2 class="section-title">Compare as <em>maquininhas</em></h2>
+        <p class="muted">Para o balcão ou para atender onde o cliente estiver.</p>
+        <div class="compare-grid">
+            <article class="glass-panel panel compare-card compare-featured">
+                <span class="bank-icon"><i class="ph ph-device-mobile"></i></span>
+                <p class="eyebrow">Para o balcão</p>
+                <h3 class="section-title">Soft Bank Pro</h3>
+                <ul><li><i class="ph ph-check-circle"></i> Débito, crédito e Pix por QR Code</li><li><i class="ph ph-check-circle"></i> Conexão 4G</li><li><i class="ph ph-check-circle"></i> Recebimento na hora, sem aluguel</li></ul>
+                <a class="button primary" href="/pedir?modelo=Soft%20Bank%20Pro">Pedir Soft Bank Pro <i class="ph ph-arrow-up-right"></i></a>
+            </article>
+            <article class="glass-panel panel compare-card">
+                <span class="bank-icon"><i class="ph ph-contactless-payment"></i></span>
+                <p class="eyebrow">Para vender em movimento</p>
+                <h3 class="section-title">Soft Bank Mini</h3>
+                <ul><li><i class="ph ph-check-circle"></i> Débito, crédito e Pix por QR Code</li><li><i class="ph ph-check-circle"></i> Conexão 4G</li><li><i class="ph ph-check-circle"></i> Recebimento na hora, sem aluguel</li></ul>
+                <a class="button" href="/pedir?modelo=Soft%20Bank%20Mini">Pedir Soft Bank Mini <i class="ph ph-arrow-up-right"></i></a>
+            </article>
+        </div>
+    </section>
+
+    <!-- App / Digital Account Section -->
     <section id="app" class="py-24 relative overflow-hidden bg-[#070b0e] border-y border-white/5">
         <div class="max-w-7xl mx-auto px-4 md:px-8">
             <div class="flex flex-col lg:flex-row items-center gap-16 lg:gap-24 relative">
@@ -510,8 +543,8 @@
             <div class="md:col-span-2">
                 <h4 class="font-bold mb-6 text-white uppercase tracking-wider text-xs">Produtos</h4>
                 <ul class="space-y-4 text-sm text-textMuted">
-                    <li><a href="#" class="hover:text-accent transition-colors font-medium">Soft Bank Pro</a></li>
-                    <li><a href="#" class="hover:text-accent transition-colors font-medium">Soft Bank Mini</a></li>
+                    <li><a href="/pedir?modelo=Soft%20Bank%20Pro" class="hover:text-accent transition-colors font-medium">Soft Bank Pro</a></li>
+                    <li><a href="/pedir?modelo=Soft%20Bank%20Mini" class="hover:text-accent transition-colors font-medium">Soft Bank Mini</a></li>
                     <li><a href="#" class="hover:text-accent transition-colors font-medium">Conta Digital</a></li>
                     <li><a href="#" class="hover:text-accent transition-colors font-medium">Cartão de Crédito</a></li>
                 </ul>
