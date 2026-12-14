@@ -23,10 +23,8 @@ img, svg { display: block; }
 :target { scroll-margin-top: 1.25rem; }
 .shell { width: min(calc(100% - 2 * var(--gutter)), 90rem); margin-inline: auto; }
 .label { font: 650 .72rem/1.55 var(--mono); letter-spacing: .09em; text-transform: uppercase; }
-.skip, .visually-hidden { position: absolute; }
-.skip { z-index: 5; top: .4rem; left: 1rem; transform: translateY(-200%); padding: .7rem; background: var(--accent); color: var(--page); }
+.skip { position: absolute; z-index: 5; top: .4rem; left: 1rem; transform: translateY(-200%); padding: .7rem; background: var(--accent); color: var(--page); }
 .skip:focus { transform: none; }
-.visually-hidden { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .demo-strip { background: var(--accent); color: #170b07; }
 .demo-strip .shell { display: flex; flex-wrap: wrap; gap: .1rem .9rem; padding-block: .35rem; font-size: .8rem; }
 .site-header, .site-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .45rem 1.25rem; }
