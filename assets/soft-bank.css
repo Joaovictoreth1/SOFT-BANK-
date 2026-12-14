@@ -47,7 +47,7 @@ nav a:hover { color: var(--accent); text-decoration: underline; }
 .hero-index { margin-bottom: clamp(.85rem, 2vw, 2rem); color: var(--accent); }
 h1 { font-size: clamp(2.65rem, 15.3cqi, 10rem); }
 .title-line { display: block; overflow: clip; overflow-clip-margin: .09em; }
-.title-line > * { display: block; }
+.title-line > * { display: block; hyphens: auto; overflow-wrap: anywhere; }
 .title-line em { font-style: normal; color: var(--accent); }
 .hero-copy h1 + p { margin-top: clamp(1rem, 2vw, 1.8rem); max-width: 40ch; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.35rem; }
