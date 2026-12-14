@@ -189,11 +189,17 @@
             </div>
             <span class="font-bold text-xl tracking-tight text-textMain">SoftBank.</span>
         </a>
-        <div class="flex gap-6 items-center">
+        <div class="flex gap-6 items-center relative">
             <a href="#pedir" class="text-sm font-medium text-textMuted hover:text-textMain transition-colors hidden md:block">Entrar na conta</a>
             <button type="button" id="menu-toggle" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="quick-menu" class="w-10 h-10 rounded-full bg-surfaceLight flex items-center justify-center border border-white/5 hover:border-white/20 transition-all">
                 <i class="ph ph-list text-xl" aria-hidden="true"></i>
             </button>
+            <div id="quick-menu" hidden class="glass-panel absolute right-0 top-14 w-56 rounded-2xl p-2 flex flex-col gap-1 z-50">
+                <a href="#produtos" class="px-4 py-2.5 rounded-xl text-sm font-medium text-textMuted hover:text-textMain hover:bg-white/5 transition-colors">Soluções</a>
+                <a href="#app" class="px-4 py-2.5 rounded-xl text-sm font-medium text-textMuted hover:text-textMain hover:bg-white/5 transition-colors">O App</a>
+                <a href="#faq" class="px-4 py-2.5 rounded-xl text-sm font-medium text-textMuted hover:text-textMain hover:bg-white/5 transition-colors">FAQ</a>
+                <a href="#pedir" class="px-4 py-2.5 rounded-xl text-sm font-bold text-accent hover:bg-accent/10 transition-colors">Pedir agora</a>
+            </div>
         </div>
     </header>
 
@@ -634,6 +640,34 @@
                 document.addEventListener('mouseleave', () => glow.style.opacity = '0');
                 setTimeout(() => { if(document.hasFocus()) glow.style.opacity = '1'; }, 1000);
             } else { glow.style.display = 'none'; }
+
+            // Header Quick Menu
+            const menuToggle = document.getElementById('menu-toggle');
+            const quickMenu = document.getElementById('quick-menu');
+            if (menuToggle && quickMenu) {
+                const closeMenu = () => {
+                    quickMenu.hidden = true;
+                    menuToggle.setAttribute('aria-expanded', 'false');
+                };
+                menuToggle.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    const opening = quickMenu.hidden;
+                    quickMenu.hidden = !opening;
+                    menuToggle.setAttribute('aria-expanded', String(opening));
+                });
+                quickMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+                document.addEventListener('click', (event) => {
+                    if (!quickMenu.hidden && !quickMenu.contains(event.target) && event.target !== menuToggle) {
+                        closeMenu();
+                    }
+                });
+                document.addEventListener('keydown', (event) => {
+                    if (event.key === 'Escape' && !quickMenu.hidden) {
+                        closeMenu();
+                        menuToggle.focus();
+                    }
+                });
+            }
 
             // Smart Nav
             let lastScrollTop = 0;
