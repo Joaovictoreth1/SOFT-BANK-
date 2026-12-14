@@ -4,10 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Soft Bank é uma demonstração de design para uma maquininha de cartão e um app de vendas fictícios. Nenhum serviço financeiro é oferecido.">
-  <meta name="theme-color" content="#123ac4">
+  <meta name="theme-color" content="#0e0e10">
   <title>Soft Bank — Demonstração de design</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/soft-bank.css">
+  <script type="module" src="assets/experience.js"></script>
 </head>
 <body id="inicio">
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
@@ -28,8 +29,10 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="shell hero-grid">
         <div class="hero-copy">
-          <p class="label"><span aria-hidden="true">◼</span> Conceito de produto</p>
-          <h1 id="hero-title">Pagamentos em <em>outra forma.</em></h1>
+          <p class="label hero-index"><span aria-hidden="true">01 /</span> Estudo de produto</p>
+          <h1 id="hero-title"><span class="title-line"><span>Pagamentos</span></span>
+            <span class="title-line"><em>em outra</em></span>
+            <span class="title-line"><em>forma.</em></span></h1>
           <p>Uma maquininha e um app fictícios para explorar como vendas, recebimentos e taxas poderiam aparecer em uma única interface.</p>
           <div class="actions">
             <a class="button primary" href="#produtos">Explorar o conceito <span aria-hidden="true">↘</span></a>
@@ -38,17 +41,9 @@
         </div>
         <figure class="terminal-plate">
           <div class="plate-id label"><span>FIG. 01 — TERMINAL</span><span>DEMO</span></div>
-          <div class="device" aria-hidden="true">
-            <div class="device-face">
-              <div class="device-top"><span>Soft 4G</span><span>DEMO</span></div>
-              <div class="device-screen">
-                <svg viewBox="0 0 52 52" focusable="false"><circle cx="26" cy="26" r="23" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15 26 7 7 15-15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Exemplo de venda</span>
-                <strong>R$ 1.250,00</strong>
-                <small>Crédito à vista · Valor fictício</small>
-              </div>
-              <div class="device-key"></div>
-            </div>
+          <div class="terminal-stage" aria-hidden="true">
+            <div class="orbit"></div>
+            <div class="device"><img src="assets/terminal-screen.svg" alt="" width="384" height="480"></div>
           </div>
           <figcaption class="label">Maquete de terminal · Sem leitor ou teclado funcional<span class="visually-hidden">. A tela mostra um exemplo de venda fictícia de R$ 1.250,00 no crédito à vista.</span></figcaption>
         </figure>
@@ -63,13 +58,13 @@
     </div>
 
     <section class="shell section" id="produtos" aria-labelledby="products-title">
-      <p class="label section-label">01 / Soluções</p>
-      <div class="section-heading">
+      <div class="section-heading chapter">
+        <p class="label section-label">01 / Soluções</p>
         <h2 id="products-title">A venda, de ponta a ponta.</h2>
         <p>Três ideias de produto ilustradas nesta demonstração. Nenhuma delas é um serviço disponível.</p>
       </div>
       <div class="feature-grid">
-        <article class="feature">
+        <article class="feature" data-reveal>
           <span class="feature-no label" aria-hidden="true">01.1</span>
           <h3>Dinheiro na hora</h3>
           <p>O conceito mostra como um recebimento instantâneo via Pix, a qualquer hora, poderia aparecer no saldo.</p>
@@ -78,7 +73,7 @@
             <svg viewBox="0 0 120 84" aria-hidden="true" focusable="false"><path d="M2 76 33 55 48 65 80 33 94 44 118 8" fill="none" stroke="currentColor" stroke-width="4"/></svg>
           </div>
         </article>
-        <article class="feature">
+        <article class="feature" data-reveal>
           <span class="feature-no label" aria-hidden="true">01.2</span>
           <h3>Taxas transparentes</h3>
           <p>Débito, crédito à vista e Pix lado a lado, com percentuais ilustrativos e sem oferta comercial.</p>
@@ -88,7 +83,7 @@
             <div><dt>Pix</dt><dd>0,00%</dd></div>
           </dl>
         </article>
-        <article class="feature">
+        <article class="feature" data-reveal>
           <span class="feature-no label" aria-hidden="true">01.3</span>
           <h3>Conexão ilimitada</h3>
           <p>O terminal fictício inclui a ideia de chip 4G com dados incluídos. A maquete não tem conectividade.</p>
@@ -114,7 +109,7 @@
           </ul>
           <p class="app-note">Não há app na App Store ou no Google Play. Nenhuma ação financeira está disponível.</p>
         </div>
-        <figure class="app-preview">
+        <figure class="app-preview" data-reveal>
           <figcaption class="label">FIG. 02 — Tela estática do app</figcaption>
           <div class="app-balance"><span class="label">Saldo fictício</span><strong>R$ 12.450,00</strong></div>
           <div class="app-sales">
