@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#040709">
+    <title>Entrar na conta | Soft Bank</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
+    <script type="module" src="/js/login.js"></script>
+</head>
+<body class="app-page">
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <main class="page-shell narrow">
+        <header class="page-header"><a class="brand" href="/"><i class="ph-fill ph-bank"></i> SoftBank.</a><a href="/">Voltar ao início</a></header>
+        <section class="glass-panel panel">
+            <p class="eyebrow">Área do lojista</p>
+            <h1 class="section-title">Entrar na <em>conta</em></h1>
+            <p class="muted">Acompanhe suas vendas, seu saldo e suas maquininhas.</p>
+            <form id="login-form" class="form-grid" method="post">
+                <label>CPF/CNPJ ou e-mail<input name="identificador" autocomplete="username" required maxlength="254"></label>
+                <label>Senha<input name="senha" type="password" autocomplete="current-password" required maxlength="72"></label>
+                <p id="login-error" class="field-error" role="alert"></p>
+                <div class="actions">
+                    <button class="button primary" type="submit">Entrar <i class="ph-bold ph-arrow-right"></i></button>
+                    <button class="button" type="button" id="fill-demo">Usar conta de demonstração</button>
+                </div>
+            </form>
+            <p class="muted">Ainda não é cliente? <a href="/pedir">Peça sua maquininha</a>.</p>
+        </section>
+    </main>
+</body>
+</html>
