@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#040709">
+    <title>Pedir maquininha | Soft Bank</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
+    <script type="module" src="/js/pedir.js"></script>
+</head>
+<body class="app-page">
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <main class="page-shell order-shell">
+        <header class="page-header">
+            <a class="brand" href="/"><i class="ph-fill ph-bank"></i> SoftBank.</a>
+            <a href="/login">Já tenho uma conta</a>
+        </header>
+        <section class="glass-panel panel" id="order-panel">
+            <p class="eyebrow">Pedido de maquininha</p>
+            <h1 class="section-title">Escolha sua <em>Soft Bank</em></h1>
+            <p class="muted">Crie sua conta e receba um protocolo de acompanhamento. Use somente dados fictícios.</p>
+            <form id="order-form" class="form-grid two-cols" method="post">
+                <label>Nome completo / Razão social<input name="nome" autocomplete="name" required minlength="3" maxlength="120"></label>
+                <label>CPF ou CNPJ<input name="documento" inputmode="numeric" required maxlength="18" aria-describedby="document-error"><span id="document-error" class="field-error"></span></label>
+                <label>E-mail<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+                <label>Telefone / WhatsApp<input name="telefone" type="tel" autocomplete="tel-national" required minlength="14" maxlength="15" placeholder="(11) 91234-5678"></label>
+                <fieldset class="machine-options wide">
+                    <legend>Modelo da maquininha</legend>
+                    <label><input type="radio" name="modelo" value="Soft Bank Pro" checked><strong><i class="ph ph-device-mobile"></i> Soft Bank Pro</strong></label>
+                    <label><input type="radio" name="modelo" value="Soft Bank Mini"><strong><i class="ph ph-contactless-payment"></i> Soft Bank Mini</strong></label>
+                </fieldset>
+                <label class="wide">Endereço de entrega<textarea name="endereco" autocomplete="street-address" rows="2" required minlength="5" maxlength="250"></textarea></label>
+                <label class="wide">Criação de senha de acesso<input name="senha" type="password" autocomplete="new-password" required minlength="6" maxlength="72" aria-describedby="password-hint"><small id="password-hint" class="muted">Pelo menos 6 caracteres.</small></label>
+                <p id="order-error" class="field-error wide" role="alert"></p>
+                <button class="button primary" type="submit">Confirmar pedido <i class="ph-bold ph-arrow-right"></i></button>
+            </form>
+        </section>
+        <section class="glass-panel panel" id="order-success" hidden>
+            <p class="eyebrow"><i class="ph-fill ph-check-circle"></i> Pedido confirmado</p>
+            <h2 class="section-title" tabindex="-1">Sua maquininha foi solicitada</h2>
+            <p>Protocolo de rastreio: <strong class="protocol" id="order-protocol"></strong></p>
+            <div class="actions"><a class="button primary" href="/dashboard">Ir para o painel</a><a class="button" href="/">Voltar ao início</a></div>
+        </section>
+    </main>
+</body>
+</html>

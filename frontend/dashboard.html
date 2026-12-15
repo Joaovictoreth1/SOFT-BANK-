@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#040709">
+    <title>Painel do lojista | Soft Bank</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Manrope:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
+    <script type="module" src="/js/dashboard.js"></script>
+</head>
+<body class="app-page">
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <main class="page-shell">
+        <header class="page-header"><a class="brand" href="/"><i class="ph-fill ph-bank"></i> SoftBank.</a><button type="button" class="button" id="logout" hidden>Sair <i class="ph-bold ph-sign-out"></i></button></header>
+        <p id="dashboard-loading" role="status">Carregando sua conta…</p>
+        <div id="dashboard-error" class="glass-panel panel" hidden><p role="alert"></p><a class="button" href="/dashboard">Tentar novamente</a></div>
+        <div id="dashboard" class="dash-grid" hidden>
+            <section class="glass-panel panel">
+                <p class="eyebrow">Painel do lojista</p>
+                <h1 id="merchant-name" class="section-title"></h1>
+                <p id="merchant-document" class="muted"></p>
+                <div class="summary-box">
+                    <p>Saldo Disponível</p><strong class="balance" id="saldo_atual" aria-live="polite">—</strong>
+                    <div class="actions"><button type="button" id="open-withdrawal" class="button primary"><i class="ph-bold ph-qr-code"></i> Transferência Pix / Saque</button></div>
+                </div>
+                <dl class="kpi-grid">
+                    <div><dt>Total Vendido Bruto</dt><dd id="total_bruto">—</dd></div>
+                    <div><dt>Total em Taxas</dt><dd id="total_taxas">—</dd></div>
+                    <div><dt>Total Líquido</dt><dd id="total_liquido">—</dd></div>
+                    <div><dt>Total em Saques</dt><dd id="total_saques">—</dd></div>
+                </dl>
+            </section>
+            <section class="glass-panel panel">
+                <h2 class="section-title">Vendas recentes</h2>
+                <p class="muted">Valor bruto por dia nos últimos 10 dias.</p>
+                <div id="sales-chart" class="chart" role="list" aria-label="Vendas brutas por dia"></div>
+                <p id="chart-empty" class="muted" hidden>Nenhuma venda nos últimos 10 dias.</p>
+            </section>
+            <section class="glass-panel panel pdv-layout">
+                <div>
+                    <p class="eyebrow">PDV Virtual</p>
+                    <h2 class="section-title">Simulador de Venda na Maquininha</h2>
+                    <p class="muted">Simule uma venda sem usar dados de cartão reais.</p>
+                    <form id="sale-form" class="form-grid two-cols">
+                        <label>Valor da venda (R$)<input name="valor_bruto" inputmode="decimal" placeholder="100,00" required></label>
+                        <label>Modalidade<select name="modalidade">
+                            <option value="debito">Débito</option><option value="credito_1x">Crédito 1x</option>
+                            <option value="credito_parcelado">Crédito parcelado</option><option value="pix">Pix</option>
+                        </select></label>
+                        <label data-installments hidden>Parcelas<select name="parcelas"></select></label>
+                        <label>Bandeira<select name="bandeira">
+                            <option>Visa</option><option>Mastercard</option><option>Elo</option><option hidden disabled>Pix</option>
+                        </select></label>
+                        <label>Maquininha (opcional)<select name="maquininha_id"><option value="">PDV virtual</option></select></label>
+                        <p id="sale-error" class="field-error wide" role="alert"></p>
+                        <button type="submit" class="button primary">Confirmar Venda</button>
+                    </form>
+                </div>
+                <div class="terminal">
+                    <div class="terminal-screen" aria-live="polite">
+                        <span class="eyebrow"><i class="ph-fill ph-contactless-payment"></i> Soft 4G</span>
+                        <p>Líquido na hora</p><strong id="pdv-net">—</strong><small id="pdv-fee" class="muted">Informe o valor da venda.</small>
+                    </div>
+                    <div class="terminal-keys" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>×</span><span>0</span><span>✓</span></div>
+                </div>
+            </section>
+            <section class="glass-panel panel">
+                <h2 class="section-title" id="statement-title">Extrato de Transações</h2>
+                <div class="actions" id="filters" role="group" aria-label="Filtrar transações">
+                    <button type="button" class="filter-button" data-filter="todas" aria-pressed="true">Todas</button>
+                    <button type="button" class="filter-button" data-filter="debito" aria-pressed="false">Débito</button>
+                    <button type="button" class="filter-button" data-filter="credito_1x" aria-pressed="false">Crédito 1x</button>
+                    <button type="button" class="filter-button" data-filter="credito_parcelado" aria-pressed="false">Parcelado</button>
+                    <button type="button" class="filter-button" data-filter="pix" aria-pressed="false">Pix</button>
+                    <button type="button" class="filter-button" data-filter="saque" aria-pressed="false">Saques</button>
+                </div>
+                <p id="statement-empty" class="muted" role="status" hidden>Nenhuma transação neste filtro.</p>
+                <div class="table-scroll" tabindex="0" role="region" aria-labelledby="statement-title">
+                    <table class="statement" aria-labelledby="statement-title">
+                        <thead><tr><th scope="col">Data / hora</th><th scope="col">Tipo</th><th scope="col">Modalidade</th><th scope="col">Bandeira</th><th scope="col">Valor bruto</th><th scope="col">Taxa aplicada</th><th scope="col">Valor líquido</th></tr></thead>
+                        <tbody id="statement-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="glass-panel panel">
+                <h2 class="section-title">Minhas Maquininhas</h2>
+                <div class="machine-list" id="machine-list"></div>
+                <p id="machines-empty" class="muted" hidden>Nenhuma maquininha vinculada.</p>
+            </section>
+        </div>
+        <dialog id="withdrawal-dialog" class="glass-panel panel" aria-labelledby="withdrawal-title">
+            <h2 class="section-title" id="withdrawal-title">Transferência Pix / Saque</h2>
+            <p class="muted">A transferência é simulada. Não informe chaves Pix reais.</p>
+            <form id="withdrawal-form" class="form-grid" method="post">
+                <label>Tipo de chave Pix<select name="tipo_chave">
+                    <option value="email">E-mail</option><option value="cpf">CPF</option><option value="cnpj">CNPJ</option>
+                    <option value="telefone">Telefone</option><option value="aleatoria">Chave aleatória</option>
+                </select></label>
+                <label>Chave Pix<input name="chave_pix" required maxlength="254"></label>
+                <label>Valor (R$)<input name="valor" inputmode="decimal" required placeholder="10,00"></label>
+                <label>Descrição (opcional)<input name="descricao" maxlength="140"></label>
+                <p class="field-error" id="withdrawal-error" role="alert"></p>
+                <div class="actions"><button type="submit" class="button primary">Confirmar transferência</button><button type="button" class="button" id="close-withdrawal">Cancelar</button></div>
+            </form>
+        </dialog>
+    </main>
+</body>
+</html>
