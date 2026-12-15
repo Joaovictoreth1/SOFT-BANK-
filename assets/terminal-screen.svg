@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 480" width="384" height="480">
+  <defs>
+    <linearGradient id="screen" x2="1" y2="1">
+      <stop stop-color="#291917"/>
+      <stop offset=".85" stop-color="#111113"/>
+    </linearGradient>
+  </defs>
+  <rect width="384" height="480" rx="25" fill="url(#screen)"/>
+  <path d="M28 76h328m-328 317h328" stroke="#58403a"/>
+  <g font-family="monospace" font-size="18" fill="#ffd9cc">
+    <text x="28" y="53">SOFT 4G</text>
+    <text x="356" y="53" text-anchor="end">DEMO</text>
+    <text x="28" y="264">EXEMPLO DE VENDA</text>
+    <text x="28" y="427">Crédito à vista</text>
+    <text x="28" y="454">Valor fictício</text>
+  </g>
+  <circle cx="66" cy="173" r="38" fill="#ff734d"/>
+  <path d="m50 174 11 11 21-24" fill="none" stroke="#19100e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="28" y="330" font-family="sans-serif" font-size="54" font-weight="700" fill="#fff8f3">R$ 1.250,00</text>
+</svg>
