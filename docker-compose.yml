@@ -1,0 +1,14 @@
+services:
+  soft-bank:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "${SOFTBANK_BIND:-127.0.0.1}:${SOFTBANK_PORT:-3000}:3000"
+    environment:
+      JWT_SECRET: "${JWT_SECRET:-}"
+    volumes:
+      - softbank-data:/app/data
+
+volumes:
+  softbank-data:
