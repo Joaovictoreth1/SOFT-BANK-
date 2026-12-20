@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Soft Bank",
+    "slug": "soft-bank",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#040709",
+    "ios": {
+      "bundleIdentifier": "br.com.softbank.demo",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Conecta o aplicativo de demonstração à API Soft Bank na sua rede local.",
+        "NSAppTransportSecurity": { "NSAllowsLocalNetworking": true }
+      }
+    },
+    "android": { "package": "br.com.softbank.demo" },
+    "plugins": [
+      "expo-secure-store",
+      ["expo-build-properties", { "android": { "usesCleartextTraffic": true } }]
+    ]
+  }
+}

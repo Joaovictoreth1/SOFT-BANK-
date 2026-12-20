@@ -15,6 +15,8 @@ com duas experiências que podem ser publicadas separadamente:
   arquivo SQLite em armazenamento persistente; o Pages serve apenas arquivos
   estáticos, não a API. Não há pagamentos, entregas ou movimentação de dinheiro
   reais. Use apenas dados fictícios.
+  O aplicativo em `mobile/` roda em Android e iOS e usa a mesma conta e o
+  mesmo banco que o painel web.
 
 ## Abrir a landing localmente
 
@@ -86,7 +88,77 @@ Execute `npm test` em `backend/` para rodar os testes automatizados. Os testes d
 | --- | --- |
 | `frontend/` | Landing page, pedido, login, painel, estilos compartilhados e módulos JavaScript. |
 | `backend/` | API Express, rotas, controllers, serviços, autenticação, seed e testes. Serve também o frontend. |
-| `database/` | `schema.sql` documentado e arquivo SQLite local gerado em execução (ignorado pelo Git). |
+| `database/` | `schema.sql` documentado, `seed.sql` demonstrativo e arquivo SQLite local gerado em execução (ignorado pelo Git). |
+| `mobile/` | Aplicativo Android e iOS em React Native e Expo. |
+
+## Banco de dados SQLite
+
+O SQLite fica **no servidor**, não no celular. Vendas, pedidos, saques e estornos
+feitos pelo aplicativo ou pelo navegador aparecem no mesmo extrato e saldo da
+conta depois de atualizar. `database/schema.sql` cria as tabelas e índices;
+`database/seed.sql` é a versão em SQL puro dos dados de demonstração.
+
+**Subir API, painel web e banco com Docker Compose:** da raiz do repositório,
+com Docker e Compose instalados, execute:
+
+```sh
+docker compose up --build
+```
+
+Abra <http://localhost:3000>. O servidor inicializa o esquema e a conta demo ao
+subir. O arquivo `/app/data/softbank.db` fica no volume nomeado `softbank-data`;
+parar ou recriar o contêiner não apaga os dados. Não use `docker compose down -v`
+se quiser preservá-los. Por padrão a porta é publicada só no computador local.
+Para a demonstração em um celular na mesma rede Wi-Fi, use
+`SOFTBANK_BIND=0.0.0.0 docker compose up` em uma rede confiável. Não exponha a
+conta demonstrativa à internet.
+
+**Executar SQL puro**, opcional, com o CLI `sqlite3` instalado:
+
+```sh
+sqlite3 -bail database/soft-bank.sqlite < database/schema.sql
+sqlite3 -bail database/soft-bank.sqlite < database/seed.sql
+sqlite3 database/soft-bank.sqlite "SELECT nome, saldo FROM clientes;"
+```
+
+O seed só é aplicado se ainda não houver clientes. Se estiver usando Docker,
+o volume do contêiner é separado desse arquivo local.
+
+## Aplicativo Android e iOS
+
+1. Inicie a API pela seção [Execução local](#executar-a-api-e-o-frontend-localmente)
+   ou pelo Docker Compose acima.
+2. Em outro terminal, da raiz, instale e inicie o app (**Node.js 22.13+ na
+   linha 22, ou Node.js 24.3+ na linha 24**):
+
+   ```sh
+   cd mobile
+   npm install
+   npx expo start
+   ```
+
+3. Escolha onde abrir:
+
+   | Dispositivo | Como abrir | URL padrão da API |
+   | --- | --- | --- |
+   | Emulador Android (Android Studio) | Inicie o emulador e pressione `a` no terminal do Expo. | `http://10.0.2.2:3000` |
+   | Simulador iOS (macOS com Xcode) | Inicie o simulador e pressione `i`. | `http://localhost:3000` |
+   | Celular Android ou iPhone | Instale uma versão do **Expo Go** compatível com o SDK 58 e escaneie o QR Code do Expo. No login, abra **Configurar endereço da API**. | Informe o IP do computador, ex. `http://192.168.1.10:3000`. |
+
+   No celular físico, os dois aparelhos devem estar na mesma rede Wi-Fi e a
+   porta 3000 deve estar liberada localmente. Sem Docker, exponha a API à rede
+   local com `HOST=0.0.0.0 npm start` em `backend/`. Não use `localhost` no
+   celular físico: ele aponta para o próprio aparelho. Como alternativa à
+   tela de login, defina `EXPO_PUBLIC_API_URL=http://192.168.1.10:3000` no
+   ambiente ou em `mobile/.env.local` e reinicie o Expo. Use HTTPS fora da rede
+   local; não coloque senhas, tokens ou segredos em variáveis `EXPO_PUBLIC_*`.
+4. Toque em **Preencher conta demo** e em **Entrar**. Use a barra inferior
+   para registrar uma venda no PDV, consultar o extrato e estornar uma venda,
+   simular um saque Pix ou pedir outra maquininha. O aplicativo guarda o token
+   no armazenamento seguro do dispositivo, não a senha.
+
+Este é um app Expo para execução de desenvolvimento. Não há APK/IPA assinados
+nem publicação nas lojas neste repositório.
 
 ## Regras de negócio
 
