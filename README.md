@@ -1,11 +1,39 @@
 # Soft Bank — Projeto Integrador Senac
 
-Projeto do curso de **Assistente de Programação Web**. A Soft Bank é uma fintech fictícia:
-o sistema demonstra o pedido de uma maquininha, o acesso à conta do lojista,
-um PDV virtual, o extrato e transferências Pix simuladas. Não há pagamentos,
-entregas ou movimentação de dinheiro reais. Use apenas dados fictícios.
+Projeto do curso de **Assistente de Programação Web** sobre uma fintech fictícia,
+com duas experiências que podem ser publicadas separadamente:
 
-## Executar localmente
+- **Landing cinematográfica:** o `index.html` da raiz é a página de entrada do
+  GitHub Pages em <https://joaovictoreth1.github.io/SOFT-BANK-/>. O terminal e o
+  app são maquetes; saldos e taxas são ilustrativos. A página não usa a API nem
+  oferece cadastro, pagamentos, contratação ou coleta de dados. O endereço
+  antigo, `soft_bank_premium.html`, redireciona para a landing.
+- **Sistema completo:** a API Express serve as telas em `frontend/` e usa
+  autenticação e SQLite. Demonstra o pedido de uma maquininha, o acesso à conta
+  do lojista, um PDV virtual, o extrato e transferências Pix simuladas. Para
+  publicar o sistema, use um host separado que execute Node.js e mantenha o
+  arquivo SQLite em armazenamento persistente; o Pages serve apenas arquivos
+  estáticos, não a API. Não há pagamentos, entregas ou movimentação de dinheiro
+  reais. Use apenas dados fictícios.
+
+## Abrir a landing localmente
+
+Na raiz do repositório:
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Abra <http://127.0.0.1:8080/>. Não é necessário build nem acesso a CDNs.
+A página funciona sem JavaScript e mantém a maquete estática sem WebGL 2
+ou com a preferência por movimento reduzido.
+
+Em navegadores compatíveis, o terminal em 3D é carregado ao rolar até a
+maquete ou mover o ponteiro sobre ela. A versão local do Three.js 0.187.0
+foi empacotada com esbuild a partir de `src/Three.js`, usando os símbolos
+importados por `assets/terminal.js`. Licença: [MIT](assets/vendor/three.LICENSE.txt).
+
+## Executar a API e o frontend localmente
 
 **Pré-requisitos:** Git, Node.js 22 ou superior em uma versão suportada, npm e um navegador.
 O SQLite é incorporado à aplicação; não é necessário instalar um servidor de banco de dados.
@@ -48,7 +76,7 @@ O SQLite é incorporado à aplicação; não é necessário instalar um servidor
    | Senha | `123456` |
 
    A conta tem duas maquininhas, nove vendas e um saque, com saldo inicial de **R$ 985,29**.
-   O frontend não exige build; a landing page usa Tailwind via CDN, e as fontes e os ícones também são carregados de CDNs.
+   O frontend do sistema não exige build; sua página inicial usa Tailwind via CDN, e as fontes e os ícones também são carregados de CDNs.
 
 Execute `npm test` em `backend/` para rodar os testes automatizados. Os testes da API usam SQLite em memória e não alteram o banco local.
 
@@ -59,8 +87,6 @@ Execute `npm test` em `backend/` para rodar os testes automatizados. Os testes d
 | `frontend/` | Landing page, pedido, login, painel, estilos compartilhados e módulos JavaScript. |
 | `backend/` | API Express, rotas, controllers, serviços, autenticação, seed e testes. Serve também o frontend. |
 | `database/` | `schema.sql` documentado e arquivo SQLite local gerado em execução (ignorado pelo Git). |
-
-O arquivo `soft_bank_premium.html` na raiz é o protótipo original. A aplicação usa sua evolução em `frontend/index.html`.
 
 ## Regras de negócio
 

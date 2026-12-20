@@ -1,0 +1,4 @@
+exclude:
+  - backend/
+  - database/
+  - frontend/
