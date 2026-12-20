@@ -9,7 +9,13 @@ function openDatabase(filename = resolve(databaseDirectory, 'soft-bank.sqlite'))
   const db = new Database(filename);
   db.pragma('foreign_keys = ON');
   db.pragma('journal_mode = WAL');
-  db.exec(readFileSync(resolve(databaseDirectory, 'schema.sql'), 'utf8'));
+  db.transaction(() => {
+    const columns = db.pragma('table_info(transacoes)');
+    if (columns.length && !columns.some(({ name }) => name === 'estorno_de_id')) {
+      db.exec('ALTER TABLE transacoes ADD COLUMN estorno_de_id INTEGER REFERENCES transacoes(id)');
+    }
+    db.exec(readFileSync(resolve(databaseDirectory, 'schema.sql'), 'utf8'));
+  }).immediate();
   return db;
 }
 

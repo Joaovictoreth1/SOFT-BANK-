@@ -25,6 +25,17 @@ test('prévia do frontend coincide com as taxas do backend, inclusive o arredond
   assert.equal(calculateFee('100', 'inválida'), null);
 });
 
+test('valores monetários aceitam milhares brasileiros sem aceitar agrupamentos inválidos', async () => {
+  const { moneyInput, calculateFee } = await helpers;
+  for (const [value, expected] of [['1.000,00', '1000.00'], ['10.500,50', '10500.50'], ['1000,00', '1000.00'], ['1000.00', '1000.00'], ['1.234.567,89', '1234567.89']]) {
+    assert.equal(moneyInput(value), expected);
+    assert.equal(calculateFee(value, 'pix').net, Number(expected));
+  }
+  for (const value of ['', '1.00,00', '1,000.00', '0.000,00', '1.000.000.000,00']) {
+    assert.equal(moneyInput(value), null);
+  }
+});
+
 test('máscaras de CPF, CNPJ e telefone aceitam entrada parcial e validam documentos completos', async () => {
   const { maskDocument, validDocument, maskPhone } = await helpers;
   assert.equal(maskDocument('12345678909'), '123.456.789-09');

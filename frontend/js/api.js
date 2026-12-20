@@ -74,7 +74,9 @@ export function maskPhone(value) {
 }
 
 export function moneyInput(value) {
-  const raw = String(value).trim().replace(',', '.');
+  const input = String(value).trim();
+  const grouped = /^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(input);
+  const raw = (grouped ? input.replaceAll('.', '') : input).replace(',', '.');
   return /^\d{1,9}(?:\.\d{1,2})?$/.test(raw) && Number(raw) > 0 ? raw : null;
 }
 

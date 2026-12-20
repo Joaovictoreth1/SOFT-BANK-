@@ -31,13 +31,24 @@ async function criarPedido(db, dados) {
       INSERT INTO clientes (nome, documento, email, telefone, endereco, senha_hash)
       VALUES (?, ?, ?, ?, ?, ?)
     `).run(nome, documento, email, telefone, endereco, hash).lastInsertRowid;
-    const protocolo = gerarProtocolo(db);
-    const pedido = db.prepare(`
-      INSERT INTO maquininhas_pedidos (cliente_id, protocolo, modelo, endereco_entrega)
-      VALUES (?, ?, ?, ?) RETURNING *
-    `).get(clienteId, protocolo, modelo, endereco);
-    return { protocolo, pedido, cliente: obterCliente(db, clienteId) };
+    return { ...inserirPedido(db, clienteId, modelo, endereco), cliente: obterCliente(db, clienteId) };
   }).immediate();
+}
+
+function inserirPedido(db, clienteId, modelo, endereco) {
+  const protocolo = gerarProtocolo(db);
+  const pedido = db.prepare(`
+    INSERT INTO maquininhas_pedidos (cliente_id, protocolo, modelo, endereco_entrega)
+    VALUES (?, ?, ?, ?) RETURNING *
+  `).get(clienteId, protocolo, modelo, endereco);
+  return { protocolo, pedido };
+}
+
+function criarPedidoAdicional(db, cliente, dados) {
+  const modelo = validar.modelo(dados.modelo);
+  const endereco = dados.endereco_entrega === undefined ? cliente.endereco
+    : validar.texto(dados.endereco_entrega, 'Endereço de entrega', 5, 250);
+  return db.transaction(() => inserirPedido(db, cliente.id, modelo, endereco)).immediate();
 }
 
 function listarPedidos(db, clienteId) {
@@ -45,4 +56,4 @@ function listarPedidos(db, clienteId) {
     .all(clienteId);
 }
 
-module.exports = { criarPedido, listarPedidos };
+module.exports = { criarPedido, criarPedidoAdicional, listarPedidos };

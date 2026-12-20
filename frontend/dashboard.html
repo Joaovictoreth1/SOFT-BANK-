@@ -10,35 +10,82 @@
     <script src="https://unpkg.com/@phosphor-icons/web" defer></script>
     <script type="module" src="/js/dashboard.js"></script>
 </head>
-<body class="app-page">
+<body class="app-page banking-page">
     <div class="noise-overlay" aria-hidden="true"></div>
-    <main class="page-shell">
-        <header class="page-header"><a class="brand" href="/"><i class="ph-fill ph-bank"></i> SoftBank.</a><button type="button" class="button" id="logout" hidden>Sair <i class="ph-bold ph-sign-out"></i></button></header>
+    <aside class="bank-sidebar" id="bank-sidebar" aria-label="Menu do painel">
+        <a class="bank-brand" href="/"><i class="ph-fill ph-bank"></i><span>SoftBank<span>.</span><small>CONTA DIGITAL</small></span></a>
+        <nav aria-label="Seções do painel" id="bank-nav">
+            <p class="eyebrow">Meu espaço</p>
+            <a href="#visao-geral" aria-current="location"><i class="ph ph-squares-four"></i> Visão Geral</a>
+            <a href="#pdv"><i class="ph ph-terminal-window"></i> PDV Virtual</a>
+            <a href="#extrato"><i class="ph ph-list-bullets"></i> Extrato</a>
+            <a href="#pix"><i class="ph ph-qr-code"></i> Pix &amp; Saques</a>
+            <a href="#maquininhas"><i class="ph ph-device-mobile"></i> Maquininhas</a>
+            <a href="#cartao"><i class="ph ph-credit-card"></i> Cartão Virtual</a>
+        </nav>
+        <div class="bank-sidebar-footer">
+            <span class="badge delivered" id="account-badge" hidden><i class="ph-fill ph-seal-check"></i> <span></span></span>
+            <button type="button" class="button bank-logout" id="logout" hidden><i class="ph ph-sign-out"></i> Sair</button>
+        </div>
+    </aside>
+    <button class="drawer-scrim" type="button" id="close-sidebar" aria-label="Fechar menu" hidden></button>
+    <main class="page-shell bank-main" id="bank-main">
+        <div class="bank-mobile-top"><button class="button icon-button" type="button" id="open-sidebar" aria-controls="bank-sidebar" aria-expanded="false" aria-label="Abrir menu"><i class="ph ph-list"></i></button><a class="brand" href="/">SoftBank.</a></div>
         <p id="dashboard-loading" role="status">Carregando sua conta…</p>
         <div id="dashboard-error" class="glass-panel panel" hidden><p role="alert"></p><a class="button" href="/dashboard">Tentar novamente</a></div>
         <div id="dashboard" class="dash-grid" hidden>
-            <section class="glass-panel panel">
-                <p class="eyebrow">Painel do lojista</p>
-                <h1 id="merchant-name" class="section-title"></h1>
-                <p id="merchant-document" class="muted"></p>
-                <div class="summary-box">
-                    <p>Saldo Disponível</p><strong class="balance" id="saldo_atual" aria-live="polite">—</strong>
-                    <div class="actions"><button type="button" id="open-withdrawal" class="button primary"><i class="ph-bold ph-qr-code"></i> Transferência Pix / Saque</button></div>
+            <header class="bank-topbar" id="visao-geral">
+                <div><p class="eyebrow">Painel do lojista</p><h1 class="section-title">Olá, <span id="merchant-name"></span></h1><p id="merchant-document" class="muted"></p></div>
+                <div class="bank-tools">
+                    <label class="bank-search"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input id="quick-search" type="search" aria-label="Pesquisar no extrato" placeholder="Buscar no extrato"></label>
+                    <button class="button icon-button" id="toggle-balance" type="button" aria-label="Ocultar saldo" aria-pressed="false"><i class="ph ph-eye"></i></button>
+                    <a class="button" href="#pdv"><i class="ph ph-plus"></i> Nova venda</a>
+                    <button type="button" data-withdrawal class="button primary"><i class="ph ph-arrow-up-right"></i> Enviar Pix</button>
+                    <button type="button" id="open-pix-charge" class="button"><i class="ph ph-qr-code" aria-hidden="true"></i> Cobrar Pix</button>
                 </div>
-                <dl class="kpi-grid">
-                    <div><dt>Total Vendido Bruto</dt><dd id="total_bruto">—</dd></div>
-                    <div><dt>Total em Taxas</dt><dd id="total_taxas">—</dd></div>
-                    <div><dt>Total Líquido</dt><dd id="total_liquido">—</dd></div>
-                    <div><dt>Total em Saques</dt><dd id="total_saques">—</dd></div>
-                </dl>
+            </header>
+            <section class="bank-hero" aria-label="Saldo e cartão virtual">
+                <div class="glass-panel panel balance-card" id="pix">
+                    <span class="bank-icon"><i class="ph ph-wallet"></i></span>
+                    <p>Saldo Disponível</p><strong class="balance" id="saldo_atual" aria-live="polite">—</strong>
+                    <p class="muted">Atualizado a cada movimentação simulada.</p>
+                    <div class="actions"><a class="button" href="#pdv"><i class="ph ph-plus-circle"></i> Registrar venda</a><button type="button" data-withdrawal class="button"><i class="ph ph-qr-code"></i> Transferência Pix / Saque</button></div>
+                </div>
+                <div class="glass-panel panel card-panel" id="cartao">
+                    <div class="card-panel-title"><h2>Cartão Virtual</h2><span class="badge">DEMONSTRAÇÃO</span></div>
+                    <div class="bank-card">
+                        <div class="bank-card-top"><strong>SoftBank<span>.</span></strong><span>BLACK</span></div>
+                        <div class="chip-row"><span class="bank-chip" aria-hidden="true"></span><i class="ph ph-contactless-payment" aria-hidden="true"></i></div>
+                        <p id="card-number" class="card-number">4532 •••• •••• 8910</p>
+                        <div class="bank-card-bottom"><span id="card-holder"></span><span>12/29</span></div>
+                        <div id="card-lock-overlay" class="card-lock-overlay" hidden><span class="badge"><i class="ph ph-lock" aria-hidden="true"></i> Bloqueado</span></div>
+                    </div>
+                    <div class="card-limit">
+                        <label for="card-limit-progress">Limite disponível <strong>R$ 15.000,00</strong></label>
+                        <progress class="bank-progress" id="card-limit-progress" value="15000" max="15000"></progress>
+                    </div>
+                    <div class="actions"><button class="button" id="toggle-card" type="button" aria-pressed="false"><i class="ph ph-eye"></i><span>Mostrar número</span></button><button class="button" id="copy-card" type="button"><i class="ph ph-copy"></i> Copiar</button><button class="button" id="lock-card" type="button"><i class="ph ph-lock" aria-hidden="true"></i><span>Bloquear cartão</span></button></div>
+                </div>
             </section>
+            <dl class="kpi-grid bank-kpis">
+                <div><span class="bank-icon"><i class="ph ph-trend-up"></i></span><dt>Total Vendido Bruto</dt><dd id="total_bruto">—</dd><small class="badge" id="sales-count"></small></div>
+                <div><span class="bank-icon"><i class="ph ph-percent"></i></span><dt>Total em Taxas</dt><dd id="total_taxas">—</dd><small class="badge" id="fee-ratio"></small></div>
+                <div><span class="bank-icon"><i class="ph ph-arrow-down-left"></i></span><dt>Total Líquido</dt><dd id="total_liquido">—</dd><small class="badge" id="net-ratio"></small></div>
+                <div><span class="bank-icon"><i class="ph ph-arrow-up-right"></i></span><dt>Total em Saques</dt><dd id="total_saques">—</dd><small class="badge" id="withdrawal-count"></small></div>
+            </dl>
             <section class="glass-panel panel">
                 <h2 class="section-title">Vendas recentes</h2>
                 <p class="muted">Valor bruto por dia nos últimos 10 dias.</p>
                 <div id="sales-chart" class="chart" role="list" aria-label="Vendas brutas por dia"></div>
                 <p id="chart-empty" class="muted" hidden>Nenhuma venda nos últimos 10 dias.</p>
             </section>
-            <section class="glass-panel panel pdv-layout">
+            <section class="glass-panel panel" aria-labelledby="sales-breakdown-title">
+                <h2 class="section-title" id="sales-breakdown-title">Distribuição de vendas por modalidade</h2>
+                <p class="muted">Participação no valor bruto de todas as vendas não estornadas.</p>
+                <p id="sales-breakdown-empty" class="muted" hidden>Nenhuma venda para distribuir.</p>
+                <ul id="sales-breakdown" class="sales-breakdown"></ul>
+            </section>
+            <section class="glass-panel panel pdv-layout" id="pdv">
                 <div>
                     <p class="eyebrow">PDV Virtual</p>
                     <h2 class="section-title">Simulador de Venda na Maquininha</h2>
@@ -66,8 +113,9 @@
                     <div class="terminal-keys" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>×</span><span>0</span><span>✓</span></div>
                 </div>
             </section>
-            <section class="glass-panel panel">
-                <h2 class="section-title" id="statement-title">Extrato de Transações</h2>
+            <section class="glass-panel panel" id="extrato">
+                <div class="page-header"><h2 class="section-title" id="statement-title">Extrato de Transações</h2><button class="button" id="export-statement" type="button"><i class="ph ph-download-simple" aria-hidden="true"></i> Exportar CSV</button></div>
+                <label class="bank-search"><i class="ph ph-magnifying-glass" aria-hidden="true"></i><input id="statement-search" type="search" aria-label="Filtrar transações por texto" placeholder="Buscar por tipo, bandeira ou valor"></label>
                 <div class="actions" id="filters" role="group" aria-label="Filtrar transações">
                     <button type="button" class="filter-button" data-filter="todas" aria-pressed="true">Todas</button>
                     <button type="button" class="filter-button" data-filter="debito" aria-pressed="false">Débito</button>
@@ -75,6 +123,7 @@
                     <button type="button" class="filter-button" data-filter="credito_parcelado" aria-pressed="false">Parcelado</button>
                     <button type="button" class="filter-button" data-filter="pix" aria-pressed="false">Pix</button>
                     <button type="button" class="filter-button" data-filter="saque" aria-pressed="false">Saques</button>
+                    <button type="button" class="filter-button" data-filter="estorno" aria-pressed="false">Estornos</button>
                 </div>
                 <p id="statement-empty" class="muted" role="status" hidden>Nenhuma transação neste filtro.</p>
                 <div class="table-scroll" tabindex="0" role="region" aria-labelledby="statement-title">
@@ -84,12 +133,30 @@
                     </table>
                 </div>
             </section>
-            <section class="glass-panel panel">
-                <h2 class="section-title">Minhas Maquininhas</h2>
+            <section class="glass-panel panel" id="maquininhas">
+                <div class="page-header"><h2 class="section-title">Minhas Maquininhas</h2><button class="button primary" id="open-machine-order" type="button"><i class="ph ph-plus" aria-hidden="true"></i> Pedir maquininha</button></div>
                 <div class="machine-list" id="machine-list"></div>
                 <p id="machines-empty" class="muted" hidden>Nenhuma maquininha vinculada.</p>
             </section>
         </div>
+        <dialog id="pix-charge-dialog" class="glass-panel panel" aria-labelledby="pix-charge-title">
+            <h2 class="section-title" id="pix-charge-title">Cobrar Pix</h2>
+            <p class="muted">A cobrança é demonstrativa: este código não recebe pagamentos reais.</p>
+            <form id="pix-charge-form" class="form-grid" method="post">
+                <label>Valor da cobrança (R$)<input name="valor" inputmode="decimal" placeholder="1.000,00" required></label>
+                <label>Descrição (opcional)<input name="descricao" maxlength="50"></label>
+                <div class="actions"><button type="submit" class="button primary">Gerar QR Code</button><button type="button" class="button" id="close-pix-charge">Fechar</button></div>
+            </form>
+            <div id="pix-charge-result" class="form-grid pix-charge-result" hidden>
+                <div id="pix-charge-qr" class="pix-charge-qr"></div>
+                <label>Pix Copia e Cola<textarea id="pix-charge-payload" rows="3" readonly></textarea></label>
+                <div class="actions">
+                    <button type="button" class="button" id="copy-pix-charge"><i class="ph ph-copy" aria-hidden="true"></i> Copiar código</button>
+                    <button type="button" class="button primary" id="pay-pix-charge">Simular pagamento recebido</button>
+                </div>
+            </div>
+            <p class="field-error" id="pix-charge-error" role="alert"></p>
+        </dialog>
         <dialog id="withdrawal-dialog" class="glass-panel panel" aria-labelledby="withdrawal-title">
             <h2 class="section-title" id="withdrawal-title">Transferência Pix / Saque</h2>
             <p class="muted">A transferência é simulada. Não informe chaves Pix reais.</p>
@@ -103,6 +170,28 @@
                 <label>Descrição (opcional)<input name="descricao" maxlength="140"></label>
                 <p class="field-error" id="withdrawal-error" role="alert"></p>
                 <div class="actions"><button type="submit" class="button primary">Confirmar transferência</button><button type="button" class="button" id="close-withdrawal">Cancelar</button></div>
+            </form>
+        </dialog>
+        <dialog id="receipt-dialog" class="glass-panel panel bank-receipt" aria-labelledby="receipt-title">
+            <span class="bank-icon"><i class="ph ph-receipt"></i></span>
+            <h2 class="section-title" id="receipt-title">Comprovante de Transação</h2>
+            <p class="muted">Movimentação simulada • Soft Bank</p>
+            <dl class="amount-list" id="receipt-details"></dl>
+            <p id="receipt-error" class="field-error" role="alert"></p>
+            <div class="actions">
+                <form method="dialog"><button class="button" autofocus>Fechar comprovante</button></form>
+                <button class="button" type="button" id="print-receipt"><i class="ph ph-printer" aria-hidden="true"></i> Imprimir</button>
+                <button class="button" type="button" id="refund-sale" hidden>Estornar venda</button>
+            </div>
+        </dialog>
+        <dialog id="machine-order-dialog" class="glass-panel panel" aria-labelledby="machine-order-title">
+            <h2 class="section-title" id="machine-order-title">Pedir maquininha</h2>
+            <form id="machine-order-form" class="form-grid" method="post">
+                <label>Modelo<select name="modelo"><option>Soft Bank Pro</option><option>Soft Bank Mini</option></select></label>
+                <label>Endereço de entrega<input name="endereco_entrega" autocomplete="street-address" minlength="5" maxlength="250"></label>
+                <p class="muted">Se deixar em branco, usaremos o endereço cadastrado.</p>
+                <p id="machine-order-error" class="field-error" role="alert"></p>
+                <div class="actions"><button class="button primary" type="submit">Confirmar pedido</button><button class="button" id="close-machine-order" type="button">Cancelar</button></div>
             </form>
         </dialog>
     </main>

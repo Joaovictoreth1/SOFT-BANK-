@@ -12,9 +12,22 @@
 </head>
 <body class="app-page">
     <div class="noise-overlay" aria-hidden="true"></div>
-    <main class="page-shell narrow">
-        <header class="page-header"><a class="brand" href="/"><i class="ph-fill ph-bank"></i> SoftBank.</a><a href="/">Voltar ao início</a></header>
-        <section class="glass-panel panel">
+    <main class="page-shell onboarding">
+        <header class="page-header"><a class="bank-brand" href="/"><i class="ph-fill ph-bank"></i><span>SoftBank<span>.</span></span></a><a href="/">Voltar ao início</a></header>
+        <div class="onboarding-grid">
+        <aside class="onboarding-showcase glass-panel panel">
+            <p class="eyebrow">Conta digital • Soft Bank</p>
+            <h2>Suas vendas e seu saldo <em>num só lugar.</em></h2>
+            <p class="muted">Acompanhe o que entra, confira o extrato e simule transferências.</p>
+            <div class="bank-card showcase-card" aria-hidden="true">
+                <div class="bank-card-top"><strong>SoftBank<span>.</span></strong><span>BLACK</span></div>
+                <div class="chip-row"><span class="bank-chip"></span><i class="ph ph-contactless-payment"></i></div>
+                <p class="card-number">4532 •••• •••• 8910</p>
+                <div class="bank-card-bottom"><span>CARTÃO DEMONSTRATIVO</span><span>12/29</span></div>
+            </div>
+            <ul class="trust-badges"><li><i class="ph ph-shield-check"></i> Senha protegida</li><li><i class="ph ph-lightning"></i> Pix 24/7 na demo</li><li><i class="ph ph-check"></i> Sem aluguel</li></ul>
+        </aside>
+        <section class="glass-panel panel onboarding-form">
             <p class="eyebrow">Área do lojista</p>
             <h1 class="section-title">Entrar na <em>conta</em></h1>
             <p class="muted">Acompanhe suas vendas, seu saldo e suas maquininhas.</p>
@@ -29,6 +42,7 @@
             </form>
             <p class="muted">Ainda não é cliente? <a href="/pedir">Peça sua maquininha</a>.</p>
         </section>
+        </div>
     </main>
 </body>
 </html>

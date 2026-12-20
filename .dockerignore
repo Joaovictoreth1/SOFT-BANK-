@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/Dockerfile
+!backend/package.json
+!backend/package-lock.json
+!backend/src/
+!backend/src/**
+!database/
+!database/schema.sql
+!database/seed.sql
+!frontend/
+!frontend/**

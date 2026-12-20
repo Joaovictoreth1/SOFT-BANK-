@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS maquininhas_pedidos (
     UNIQUE (id, cliente_id)
 );
 
--- O extrato reúne vendas (entradas) e saques (saídas com valores negativos).
+-- O extrato reúne vendas, saques e estornos. Um estorno é uma saída vinculada à venda original.
 -- O PDV virtual pode registrar uma venda sem associá-la a uma maquininha física.
 CREATE TABLE IF NOT EXISTS transacoes (
     id INTEGER PRIMARY KEY,
@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS transacoes (
     valor_taxa REAL NOT NULL CHECK (valor_taxa >= 0),
     valor_liquido REAL NOT NULL,
     descricao TEXT NOT NULL,
+    estorno_de_id INTEGER REFERENCES transacoes(id),
     created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
     UNIQUE (id, cliente_id),
     FOREIGN KEY (maquininha_id, cliente_id) REFERENCES maquininhas_pedidos(id, cliente_id),
@@ -67,4 +68,5 @@ CREATE TABLE IF NOT EXISTS saques (
 
 CREATE INDEX IF NOT EXISTS idx_pedidos_cliente ON maquininhas_pedidos(cliente_id);
 CREATE INDEX IF NOT EXISTS idx_transacoes_cliente_data ON transacoes(cliente_id, created_at DESC, id DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_transacoes_estorno ON transacoes(estorno_de_id) WHERE estorno_de_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_saques_cliente ON saques(cliente_id);
