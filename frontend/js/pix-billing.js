@@ -26,7 +26,7 @@ export function createPixCharge(value, description = '') {
     + field('53', '986') + field('54', Number(amount).toFixed(2)) + field('58', 'BR')
     + field('59', 'SOFT BANK DEMO') + field('60', 'SAO PAULO') + field('62', field('05', '***'))
     + '6304';
-  return { amount, payload: payload + checksum(payload) };
+  return { amount, payload: payload + checksum(payload), descricao: description.trim() };
 }
 
 export function pixQrSvg(payload) {

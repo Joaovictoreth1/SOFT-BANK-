@@ -144,6 +144,33 @@ test('POST/GET /transacoes: extrato vazio, quatro taxas, filtro e saldo atualiza
   assert.equal((await request('GET', '/auth/me', 200, { token })).cliente.saldo, 384.13);
 });
 
+test('POST /transacoes: valida e persiste a descrição opcional da venda', async (t) => {
+  const { request } = await fixture(t);
+  const { token } = await request('POST', '/pedidos', 201, { data: conta });
+  const venda = { valor_bruto: '1000.00', modalidade: 'pix', bandeira: 'Pix' };
+  const limite = 'a'.repeat(140);
+  for (const descricao of [`${limite}a`, 123, null]) {
+    const error = await request('POST', '/transacoes', 400, { token, data: { ...venda, descricao } });
+    assert.match(error.mensagem, /Descrição/);
+  }
+
+  const casos = [
+    [venda, 'Venda no PDV virtual'],
+    [{ ...venda, descricao: '' }, 'Venda no PDV virtual'],
+    [{ ...venda, descricao: ' \t ' }, 'Venda no PDV virtual'],
+    [{ ...venda, descricao: '  Café e pão  ' }, 'Café e pão'],
+    [{ ...venda, descricao: ` ${limite} ` }, limite]
+  ];
+  const descricoesPorId = new Map();
+  for (const [data, esperado] of casos) {
+    const { transacao } = await request('POST', '/transacoes', 201, { token, data });
+    assert.equal(transacao.descricao, esperado);
+    descricoesPorId.set(transacao.id, esperado);
+  }
+  const { transacoes } = await request('GET', '/transacoes', 200, { token });
+  assert.deepEqual(new Map(transacoes.map(({ id, descricao }) => [id, descricao])), descricoesPorId);
+});
+
 test('POST/GET /saques: seed com dez movimentos, chave inválida, saldo insuficiente e débito exato', async (t) => {
   const { request } = await fixture(t);
   const nova = await request('POST', '/pedidos', 201, { data: conta });

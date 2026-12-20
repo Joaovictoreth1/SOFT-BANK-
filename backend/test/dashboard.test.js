@@ -7,6 +7,8 @@ test('cobrança Pix gera BR Code demonstrativo e QR SVG determinísticos', async
   assert.equal(amount, '1000.00');
   assert.equal(payload, '00020126510014br.gov.bcb.pix0121demo@softbank.invalid0204Cafe52040000530398654071000.005802BR5914SOFT BANK DEMO6009SAO PAULO62070503***630455E6');
   assert.equal(createPixCharge('1000,00', 'Café').payload, payload);
+  assert.equal(createPixCharge('1000,00', ' Café ').descricao, 'Café');
+  assert.equal(createPixCharge('1000,00').descricao, '');
   const svg = pixQrSvg(payload);
   assert.match(svg, /^<svg .*viewBox="0 0 \d+ \d+"/);
   assert.match(svg, /<path d="M/);

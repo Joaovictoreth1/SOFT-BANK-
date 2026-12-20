@@ -1,6 +1,6 @@
 const { ApiError } = require('../utils/errors');
 const { calcularVenda, validarModalidade } = require('../utils/fees');
-const { bandeira, valorEmCentavos } = require('../utils/validators');
+const { bandeira, texto, valorEmCentavos } = require('../utils/validators');
 
 function obterSaldoEmCentavos(db, clienteId) {
   const { saldo } = db.prepare('SELECT saldo FROM clientes WHERE id = ?').get(clienteId);
@@ -29,6 +29,10 @@ function criarVenda(db, clienteId, dados) {
   const { modalidade, maquininha_id: maquininhaId = null } = dados;
   const valores = calcularVenda(valorEmCentavos(dados.valor_bruto), modalidade, dados.parcelas);
   const marca = bandeira(dados.bandeira, modalidade);
+  const descricao = typeof dados.descricao === 'string' ? dados.descricao.trim() : dados.descricao;
+  const descricaoVenda = descricao === undefined || descricao === ''
+    ? 'Venda no PDV virtual'
+    : texto(descricao, 'Descrição', 1, 140);
 
   return db.transaction(() => {
     if (maquininhaId !== null && (!Number.isSafeInteger(maquininhaId) || !db.prepare(
@@ -42,7 +46,7 @@ function criarVenda(db, clienteId, dados) {
       tipo: 'venda',
       modalidade,
       bandeira: marca,
-      descricao: 'Venda no PDV virtual',
+      descricao: descricaoVenda,
       ...valores
     });
     const saldoAnterior = obterSaldoEmCentavos(db, clienteId);

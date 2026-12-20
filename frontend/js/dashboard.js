@@ -359,7 +359,10 @@ payPix.addEventListener('click', async () => {
   try {
     const { saldo_atual } = await apiRequest('/transacoes', {
       method: 'POST',
-      body: { valor_bruto: pixCharge.amount, modalidade: 'pix', bandeira: 'Pix' }
+      body: {
+        valor_bruto: pixCharge.amount, modalidade: 'pix', bandeira: 'Pix',
+        descricao: pixCharge.descricao || 'Cobrança Pix QR Code'
+      }
     });
     await completeMovement(saldo_atual, () => {
       pixDialog.close();
