@@ -41,6 +41,7 @@
                     <button class="button icon-button" id="toggle-balance" type="button" aria-label="Ocultar saldo" aria-pressed="false"><i class="ph ph-eye"></i></button>
                     <a class="button" href="#pdv"><i class="ph ph-plus"></i> Nova venda</a>
                     <button type="button" data-withdrawal class="button primary"><i class="ph ph-arrow-up-right"></i> Enviar Pix</button>
+                    <button type="button" id="open-pix-charge" class="button"><i class="ph ph-qr-code" aria-hidden="true"></i> Cobrar Pix</button>
                 </div>
             </header>
             <section class="bank-hero" aria-label="Saldo e cartão virtual">
@@ -57,8 +58,13 @@
                         <div class="chip-row"><span class="bank-chip" aria-hidden="true"></span><i class="ph ph-contactless-payment" aria-hidden="true"></i></div>
                         <p id="card-number" class="card-number">4532 •••• •••• 8910</p>
                         <div class="bank-card-bottom"><span id="card-holder"></span><span>12/29</span></div>
+                        <div id="card-lock-overlay" class="card-lock-overlay" hidden><span class="badge"><i class="ph ph-lock" aria-hidden="true"></i> Bloqueado</span></div>
                     </div>
-                    <div class="actions"><button class="button" id="toggle-card" type="button" aria-pressed="false"><i class="ph ph-eye"></i><span>Mostrar número</span></button><button class="button" id="copy-card" type="button"><i class="ph ph-copy"></i> Copiar</button></div>
+                    <div class="card-limit">
+                        <label for="card-limit-progress">Limite disponível <strong>R$ 15.000,00</strong></label>
+                        <progress class="bank-progress" id="card-limit-progress" value="15000" max="15000"></progress>
+                    </div>
+                    <div class="actions"><button class="button" id="toggle-card" type="button" aria-pressed="false"><i class="ph ph-eye"></i><span>Mostrar número</span></button><button class="button" id="copy-card" type="button"><i class="ph ph-copy"></i> Copiar</button><button class="button" id="lock-card" type="button"><i class="ph ph-lock" aria-hidden="true"></i><span>Bloquear cartão</span></button></div>
                 </div>
             </section>
             <dl class="kpi-grid bank-kpis">
@@ -72,6 +78,12 @@
                 <p class="muted">Valor bruto por dia nos últimos 10 dias.</p>
                 <div id="sales-chart" class="chart" role="list" aria-label="Vendas brutas por dia"></div>
                 <p id="chart-empty" class="muted" hidden>Nenhuma venda nos últimos 10 dias.</p>
+            </section>
+            <section class="glass-panel panel" aria-labelledby="sales-breakdown-title">
+                <h2 class="section-title" id="sales-breakdown-title">Distribuição de vendas por modalidade</h2>
+                <p class="muted">Participação no valor bruto de todas as vendas não estornadas.</p>
+                <p id="sales-breakdown-empty" class="muted" hidden>Nenhuma venda para distribuir.</p>
+                <ul id="sales-breakdown" class="sales-breakdown"></ul>
             </section>
             <section class="glass-panel panel pdv-layout" id="pdv">
                 <div>
@@ -127,6 +139,24 @@
                 <p id="machines-empty" class="muted" hidden>Nenhuma maquininha vinculada.</p>
             </section>
         </div>
+        <dialog id="pix-charge-dialog" class="glass-panel panel" aria-labelledby="pix-charge-title">
+            <h2 class="section-title" id="pix-charge-title">Cobrar Pix</h2>
+            <p class="muted">A cobrança é demonstrativa: este código não recebe pagamentos reais.</p>
+            <form id="pix-charge-form" class="form-grid" method="post">
+                <label>Valor da cobrança (R$)<input name="valor" inputmode="decimal" placeholder="1.000,00" required></label>
+                <label>Descrição (opcional)<input name="descricao" maxlength="50"></label>
+                <div class="actions"><button type="submit" class="button primary">Gerar QR Code</button><button type="button" class="button" id="close-pix-charge">Fechar</button></div>
+            </form>
+            <div id="pix-charge-result" class="form-grid pix-charge-result" hidden>
+                <div id="pix-charge-qr" class="pix-charge-qr"></div>
+                <label>Pix Copia e Cola<textarea id="pix-charge-payload" rows="3" readonly></textarea></label>
+                <div class="actions">
+                    <button type="button" class="button" id="copy-pix-charge"><i class="ph ph-copy" aria-hidden="true"></i> Copiar código</button>
+                    <button type="button" class="button primary" id="pay-pix-charge">Simular pagamento recebido</button>
+                </div>
+            </div>
+            <p class="field-error" id="pix-charge-error" role="alert"></p>
+        </dialog>
         <dialog id="withdrawal-dialog" class="glass-panel panel" aria-labelledby="withdrawal-title">
             <h2 class="section-title" id="withdrawal-title">Transferência Pix / Saque</h2>
             <p class="muted">A transferência é simulada. Não informe chaves Pix reais.</p>
@@ -150,6 +180,7 @@
             <p id="receipt-error" class="field-error" role="alert"></p>
             <div class="actions">
                 <form method="dialog"><button class="button" autofocus>Fechar comprovante</button></form>
+                <button class="button" type="button" id="print-receipt"><i class="ph ph-printer" aria-hidden="true"></i> Imprimir</button>
                 <button class="button" type="button" id="refund-sale" hidden>Estornar venda</button>
             </div>
         </dialog>

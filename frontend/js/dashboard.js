@@ -3,6 +3,8 @@ import {
   getToken, maskDocument, moneyInput, setupInstallments, showToast
 } from './api.js';
 import { describeMovement, filterStatement, statementCsv } from './statement.js';
+import { createPixCharge, pixQrSvg } from './pix-billing.js';
+import { salesBreakdown } from './sales-breakdown.js';
 
 const $ = (selector) => document.querySelector(selector);
 const sale = $('#sale-form');
@@ -12,6 +14,11 @@ const receipt = $('#receipt-dialog');
 const refundButton = $('#refund-sale');
 const machineDialog = $('#machine-order-dialog');
 const machineForm = $('#machine-order-form');
+const pixDialog = $('#pix-charge-dialog');
+const pixForm = $('#pix-charge-form');
+const pixResult = $('#pix-charge-result');
+const pixError = $('#pix-charge-error');
+const payPix = $('#pay-pix-charge');
 const installments = setupInstallments(sale);
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
 const demoCard = '4532 0000 0000 8910';
@@ -23,6 +30,9 @@ let balance = null;
 let balanceHidden = false;
 let receiptItem;
 let machines = [];
+let pixCharge;
+let cardLockKey;
+let cardLocked = false;
 
 function node(tag, value, className) {
   const element = document.createElement(tag);
@@ -53,6 +63,8 @@ function openReceipt(item, detail) {
   renderReceipt(item, detail);
   receipt.showModal();
 }
+
+$('#print-receipt').addEventListener('click', () => window.print());
 
 function renderStatement() {
   const rows = filterStatement(transactions, filter, search).map(({ item, detail }) => {
@@ -124,6 +136,24 @@ function renderChart() {
   })));
 }
 
+function renderSalesBreakdown() {
+  const groups = salesBreakdown(transactions);
+  $('#sales-breakdown-empty').hidden = groups.some(({ count }) => count > 0);
+  $('#sales-breakdown').replaceChildren(...groups.map(({ label, count, amount, share }) => {
+    const item = node('li');
+    const heading = node('div', undefined, 'sales-breakdown-heading');
+    heading.append(node('strong', label), node('span', formatBRL(amount)));
+    const progress = node('progress', undefined, 'bank-progress');
+    progress.max = 100;
+    progress.value = share;
+    progress.setAttribute('aria-label', `Participação de ${label} no valor bruto`);
+    const details = node('div', undefined, 'sales-breakdown-meta');
+    details.append(node('span', `${count} ${count === 1 ? 'venda' : 'vendas'}`), node('span', formatPercent(share)));
+    item.append(heading, progress, details);
+    return item;
+  }));
+}
+
 function renderAccount(summary) {
   const { saldo_atual, ...totals } = summary;
   balance = saldo_atual;
@@ -138,6 +168,7 @@ function renderAccount(summary) {
   $('#net-ratio').textContent = share(totals.total_liquido);
   renderStatement();
   renderChart();
+  renderSalesBreakdown();
 }
 
 function renderMachines(pedidos) {
@@ -248,6 +279,18 @@ async function refreshStatement() {
   renderAccount(resumo);
 }
 
+async function completeMovement(saldo, onSuccess) {
+  balance = saldo;
+  renderBalance();
+  onSuccess();
+  try {
+    await refreshStatement();
+  } catch (error) {
+    if (error.status === 401) location.replace('/login');
+    else showToast('Movimento salvo. Recarregue a página para atualizar o extrato.', 'error');
+  }
+}
+
 function bindMovement(form, errorField, path, readBody, onSuccess) {
   const submit = form.querySelector('[type="submit"]');
   form.addEventListener('submit', async (event) => {
@@ -258,16 +301,10 @@ function bindMovement(form, errorField, path, readBody, onSuccess) {
     try {
       const body = readBody(Object.fromEntries(new FormData(form)));
       const { saldo_atual } = await apiRequest(path, { method: 'POST', body });
-      balance = saldo_atual;
-      renderBalance();
-      form.reset();
-      onSuccess();
-      try {
-        await refreshStatement();
-      } catch (error) {
-        if (error.status === 401) location.replace('/login');
-        else showToast('Movimento salvo. Recarregue a página para atualizar o extrato.', 'error');
-      }
+      await completeMovement(saldo_atual, () => {
+        form.reset();
+        onSuccess();
+      });
     } catch (error) {
       handleError(error, errorField);
     } finally {
@@ -275,6 +312,65 @@ function bindMovement(form, errorField, path, readBody, onSuccess) {
     }
   });
 }
+
+function clearPixCharge() {
+  pixCharge = undefined;
+  pixResult.hidden = true;
+  pixError.textContent = '';
+}
+
+$('#open-pix-charge').addEventListener('click', () => {
+  pixForm.reset();
+  clearPixCharge();
+  pixDialog.showModal();
+});
+$('#close-pix-charge').addEventListener('click', () => pixDialog.close());
+pixDialog.addEventListener('cancel', (event) => {
+  if (payPix.disabled) event.preventDefault();
+});
+pixForm.addEventListener('input', clearPixCharge);
+pixForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  clearPixCharge();
+  try {
+    pixCharge = createPixCharge(pixForm.elements.valor.value, pixForm.elements.descricao.value);
+    $('#pix-charge-qr').innerHTML = pixQrSvg(pixCharge.payload);
+    $('#pix-charge-payload').value = pixCharge.payload;
+    pixResult.hidden = false;
+  } catch (error) {
+    handleError(error, pixError);
+  }
+});
+$('#copy-pix-charge').addEventListener('click', async () => {
+  const payload = $('#pix-charge-payload');
+  try {
+    await navigator.clipboard.writeText(payload.value);
+    showToast('Código Pix demonstrativo copiado.');
+  } catch {
+    payload.select();
+    pixError.textContent = 'Não foi possível copiar automaticamente. Copie o código selecionado.';
+  }
+});
+payPix.addEventListener('click', async () => {
+  if (!pixCharge || payPix.disabled) return;
+  pixError.textContent = '';
+  const controls = [...pixForm.elements, payPix];
+  controls.forEach((control) => { control.disabled = true; });
+  try {
+    const { saldo_atual } = await apiRequest('/transacoes', {
+      method: 'POST',
+      body: { valor_bruto: pixCharge.amount, modalidade: 'pix', bandeira: 'Pix' }
+    });
+    await completeMovement(saldo_atual, () => {
+      pixDialog.close();
+      showToast('Pagamento Pix simulado recebido.');
+    });
+  } catch (error) {
+    handleError(error, pixError);
+  } finally {
+    controls.forEach((control) => { control.disabled = false; });
+  }
+});
 
 function validAmount(value) {
   const amount = moneyInput(value);
@@ -335,14 +431,37 @@ balanceToggle.addEventListener('click', () => {
   renderBalance();
 });
 const cardToggle = $('#toggle-card');
-cardToggle.addEventListener('click', () => {
-  const showNumber = cardToggle.getAttribute('aria-pressed') === 'false';
+const copyCard = $('#copy-card');
+const lockCard = $('#lock-card');
+function renderCardNumber(showNumber) {
   cardToggle.setAttribute('aria-pressed', String(showNumber));
   cardToggle.querySelector('span').textContent = showNumber ? 'Ocultar número' : 'Mostrar número';
   setEye(cardToggle, showNumber);
   $('#card-number').textContent = showNumber ? demoCard : maskedCard;
+}
+function renderCardLock() {
+  $('#card-lock-overlay').hidden = !cardLocked;
+  lockCard.querySelector('span').textContent = cardLocked ? 'Desbloquear cartão' : 'Bloquear cartão';
+  lockCard.querySelector('i').className = cardLocked ? 'ph ph-lock-open' : 'ph ph-lock';
+  cardToggle.disabled = copyCard.disabled = cardLocked;
+  if (cardLocked) renderCardNumber(false);
+}
+lockCard.addEventListener('click', () => {
+  const next = !cardLocked;
+  try {
+    localStorage.setItem(cardLockKey, String(next));
+  } catch {
+    showToast('Não foi possível salvar o estado do cartão.', 'error');
+    return;
+  }
+  cardLocked = next;
+  renderCardLock();
+  showToast(cardLocked ? 'Cartão demonstrativo bloqueado.' : 'Cartão demonstrativo desbloqueado.');
 });
-$('#copy-card').addEventListener('click', async () => {
+cardToggle.addEventListener('click', () => {
+  renderCardNumber(cardToggle.getAttribute('aria-pressed') === 'false');
+});
+copyCard.addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(demoCard.replaceAll(' ', ''));
     showToast('Número demonstrativo copiado.');
@@ -402,6 +521,9 @@ async function start() {
     const business = cliente.documento.length === 14;
     $('#merchant-document').textContent = `${business ? 'CNPJ' : 'CPF'}: ${maskDocument(cliente.documento)}`;
     $('#card-holder').textContent = cliente.nome;
+    cardLockKey = `soft-bank-card-locked:${cliente.id}`;
+    cardLocked = localStorage.getItem(cardLockKey) === 'true';
+    renderCardLock();
     $('#account-badge span').textContent = business ? 'PJ · Sessão verificada' : 'PF · Sessão verificada';
     $('#account-badge').hidden = false;
     renderMachines(pedidos);

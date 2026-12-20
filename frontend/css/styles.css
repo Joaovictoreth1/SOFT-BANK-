@@ -239,6 +239,22 @@ dialog::backdrop { background: #040709cc; backdrop-filter: blur(6px); }
 .bank-card .card-number { margin: 0; font: 700 clamp(.88rem, 2.5vw, 1.15rem) Manrope, sans-serif; letter-spacing: .13em; white-space: nowrap; }
 .card-panel .card-number { white-space: normal; }
 .card-panel .actions { margin: .9rem 0 0; }
+.card-lock-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: #04070966; backdrop-filter: blur(2px); }
+.card-lock-overlay .badge { background: var(--surface); color: var(--text); }
+.card-limit { margin-top: .9rem; }
+.card-limit label, .sales-breakdown-heading, .sales-breakdown-meta { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25rem .75rem; }
+.card-limit label, .sales-breakdown-meta { color: var(--muted); font-size: .8rem; }
+.card-limit strong, .sales-breakdown-heading span { color: var(--text); font-weight: 800; }
+.bank-progress { display: block; width: 100%; height: .45rem; margin: .4rem 0; appearance: none; border: 0; border-radius: 1rem; background: var(--surface-light); color: var(--accent); accent-color: var(--accent); }
+.bank-progress::-webkit-progress-bar { border-radius: inherit; background: var(--surface-light); }
+.bank-progress::-webkit-progress-value { border-radius: inherit; background: var(--accent); }
+.bank-progress::-moz-progress-bar { border-radius: inherit; background: var(--accent); }
+.sales-breakdown { display: grid; gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.sales-breakdown li { min-width: 0; padding: .8rem; border: 1px solid var(--border); border-radius: .8rem; }
+.pix-charge-result { margin-top: 1rem; }
+.pix-charge-qr { width: min(100%, 12rem); margin-inline: auto; border-radius: .6rem; overflow: hidden; }
+.pix-charge-qr svg { display: block; width: 100%; height: auto; shape-rendering: crispEdges; }
+.pix-charge-result textarea { resize: vertical; overflow-wrap: anywhere; }
 .bank-kpis { margin: 0; }
 .bank-kpis > div { border-top-color: #9aea626b; }
 .bank-kpis .bank-icon { margin-bottom: .5rem; }
@@ -281,6 +297,7 @@ dialog::backdrop { background: #040709cc; backdrop-filter: blur(6px); }
 .compare-card li i { flex: none; }
 @media (min-width: 45rem) {
     .bank-hero { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .sales-breakdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 54rem) {
@@ -297,4 +314,17 @@ dialog::backdrop { background: #040709cc; backdrop-filter: blur(6px); }
 }
 @media (prefers-reduced-motion: reduce) {
     .bank-sidebar, .fee-track span { transition: none; }
+}
+
+@media print {
+    .banking-page:has(#receipt-dialog[open]) { display: block; min-height: 0; background: #fff; color: #111; }
+    .banking-page:has(#receipt-dialog[open]) > :not(#bank-main),
+    #bank-main:has(#receipt-dialog[open]) > :not(#receipt-dialog),
+    #receipt-dialog .bank-icon, #receipt-dialog .actions, #receipt-error { display: none; }
+    #bank-main:has(#receipt-dialog[open]) { width: 100%; max-width: none; margin: 0; padding: 0; overflow: visible; }
+    #receipt-dialog[open] { position: static; width: 100%; max-width: 38rem; max-height: none; margin: 0 auto; color: #111; background: #fff; border: 1px solid #bbb; box-shadow: none; backdrop-filter: none; overflow: visible; }
+    #receipt-dialog::backdrop { display: none; }
+    #receipt-dialog .muted, #receipt-dialog dt { color: #444; }
+    #receipt-dialog .amount-total { color: #111; border-color: #bbb; }
+    #receipt-dialog .amount-total dd { color: inherit; }
 }
