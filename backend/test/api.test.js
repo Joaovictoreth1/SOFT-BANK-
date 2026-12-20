@@ -177,3 +177,67 @@ test('POST/GET /saques: seed com dez movimentos, chave inválida, saldo insufici
   assert.equal(saques.length, 2);
   assert.deepEqual(saques[0], saque);
 });
+
+test('POST /transacoes/:id/estornar: estorna o líquido uma vez e só na conta da venda', async (t) => {
+  const { request } = await fixture(t);
+  const { token } = await request('POST', '/pedidos', 201, { data: conta });
+  const demo = await request('POST', '/auth/login', 200, {
+    data: { identificador: 'loja@softbank.com.br', senha: '123456' }
+  });
+  const { transacao } = await request('POST', '/transacoes', 201, {
+    token, data: { valor_bruto: 100, modalidade: 'debito', bandeira: 'Visa' }
+  });
+  const path = `/transacoes/${transacao.id}/estornar`;
+  await request('POST', path, 401);
+  await request('POST', path, 404, { token: demo.token });
+  await request('POST', '/transacoes/abc/estornar', 400, { token });
+  const result = await request('POST', path, 201, { token });
+  assert.equal(result.venda.estornada, 1);
+  assert.equal(result.estorno.estorno_de_id, transacao.id);
+  assert.equal(result.estorno.valor_bruto, -99.01);
+  assert.equal(result.estorno.valor_liquido, -99.01);
+  assert.equal(result.saldo_atual, 0);
+  await request('POST', path, 409, { token });
+  await request('POST', `/transacoes/${result.estorno.id}/estornar`, 422, { token });
+  const { transacoes, resumo } = await request('GET', '/transacoes', 200, { token });
+  assert.deepEqual(transacoes.map(({ id, estornada }) => [id, estornada]), [[result.estorno.id, 0], [transacao.id, 1]]);
+  assert.deepEqual(resumo, { total_bruto: 0, total_taxas: 0, total_liquido: 0, total_saques: 0, saldo_atual: 0 });
+  assert.deepEqual(resumo, result.resumo);
+  assert.deepEqual(await request('GET', '/saques', 200, { token }), { saques: [] });
+});
+
+test('POST /transacoes/:id/estornar: saldo insuficiente não altera venda, extrato nem saldo', async (t) => {
+  const { request } = await fixture(t);
+  const { token } = await request('POST', '/pedidos', 201, { data: conta });
+  const { transacao } = await request('POST', '/transacoes', 201, {
+    token, data: { valor_bruto: 100, modalidade: 'pix' }
+  });
+  await request('POST', '/saques', 201, { token, data: { valor: 1, chave_pix: 'destino@example.com' } });
+  const before = await request('GET', '/transacoes', 200, { token });
+  const error = await request('POST', `/transacoes/${transacao.id}/estornar`, 422, { token });
+  assert.match(error.mensagem, /Saldo insuficiente/);
+  assert.deepEqual(await request('GET', '/transacoes', 200, { token }), before);
+});
+
+test('POST /pedidos/adicional: mantém a conta, valida o modelo e aceita endereço padrão ou alternativo', async (t) => {
+  const { request, db } = await fixture(t);
+  const { token, cliente } = await request('POST', '/pedidos', 201, { data: conta });
+  const path = '/pedidos/adicional';
+  await request('POST', path, 401, { data: { modelo: 'Soft Bank Pro' } });
+  await request('POST', path, 400, { token, data: { modelo: 'Outro modelo' } });
+  await request('POST', path, 400, { token, data: { modelo: 'Soft Bank Pro', endereco_entrega: '' } });
+  const standard = await request('POST', path, 201, { token, data: { modelo: 'Soft Bank Pro', cliente_id: 1 } });
+  const alternate = await request('POST', path, 201, {
+    token, data: { modelo: 'Soft Bank Mini', endereco_entrega: 'Rua Alternativa, 123' }
+  });
+  assert.match(standard.protocolo, /^SB-\d{8}-[\dA-F]{4}$/);
+  assert.notEqual(standard.protocolo, alternate.protocolo);
+  assert.equal(standard.pedido.cliente_id, cliente.id);
+  assert.equal(standard.pedido.endereco_entrega, conta.endereco);
+  assert.equal(alternate.pedido.endereco_entrega, 'Rua Alternativa, 123');
+  assert.equal(alternate.pedido.status, 'Pedido confirmado');
+  const { pedidos } = await request('GET', '/pedidos', 200, { token });
+  assert.equal(pedidos.length, 3);
+  assert.deepEqual(pedidos.slice(0, 2), [alternate.pedido, standard.pedido]);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM clientes').get().n, 2);
+});

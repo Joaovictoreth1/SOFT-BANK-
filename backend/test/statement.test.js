@@ -25,3 +25,19 @@ test('extrato cruza busca normalizada com filtros e produz dados do comprovante'
   assert.deepEqual(filterStatement(entries, 'todas', 'inexistente'), []);
   assert.deepEqual(filterStatement([], 'todas', ''), []);
 });
+
+test('CSV exporta apenas as movimentações filtradas, com BOM, decimais BR e campos escapados', async () => {
+  const { filterStatement, statementCsv } = await import('../../frontend/js/statement.js');
+  const refund = { ...entries[1], id: 3, estorno_de_id: 1, descricao: 'Estorno da venda #1' };
+  const data = [{ ...entries[0], estornada: 1, descricao: 'Cartão; "balcão"' }, entries[1], refund];
+  assert.equal(filterStatement(data, 'saque', '').length, 1);
+  assert.equal(filterStatement(data, 'estorno', 'estorno')[0].item.id, 3);
+  const header = '\uFEFFData/Hora;Tipo;Modalidade;Bandeira;Valor Bruto;Taxa;Valor Líquido;Descrição\r\n';
+  const csv = statementCsv(filterStatement(data, 'todas', 'estornada'));
+  assert.ok(csv.startsWith(header));
+  assert.ok(csv.endsWith(';Venda estornada;Crédito parcelado · 2x;Elo;1000,00;33,90;966,10;"Cartão; ""balcão"""\r\n'));
+  assert.equal(csv.split('\r\n').length, 3);
+  assert.equal(statementCsv(filterStatement(data, 'todas', 'inexistente')), header);
+  const formula = { ...entries[1], descricao: '=1+1' };
+  assert.ok(statementCsv(filterStatement([formula], 'todas', '')).endsWith(";'=1+1\r\n"));
+});

@@ -2,12 +2,16 @@ import {
   apiRequest, calculateFee, clearToken, formatBRL, formatPercent,
   getToken, maskDocument, moneyInput, setupInstallments, showToast
 } from './api.js';
-import { filterStatement } from './statement.js';
+import { describeMovement, filterStatement, statementCsv } from './statement.js';
 
 const $ = (selector) => document.querySelector(selector);
 const sale = $('#sale-form');
 const withdrawal = $('#withdrawal-form');
 const dialog = $('#withdrawal-dialog');
+const receipt = $('#receipt-dialog');
+const refundButton = $('#refund-sale');
+const machineDialog = $('#machine-order-dialog');
+const machineForm = $('#machine-order-form');
 const installments = setupInstallments(sale);
 const shortDate = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' });
 const demoCard = '4532 0000 0000 8910';
@@ -17,6 +21,8 @@ let filter = 'todas';
 let search = '';
 let balance = null;
 let balanceHidden = false;
+let receiptItem;
+let machines = [];
 
 function node(tag, value, className) {
   const element = document.createElement(tag);
@@ -25,18 +31,27 @@ function node(tag, value, className) {
   return element;
 }
 
-function openReceipt(item, detail) {
+function renderReceipt(item, detail) {
+  receiptItem = item;
+  refundButton.hidden = item.tipo !== 'venda' || Boolean(item.estornada);
   const fields = {
     'ID da transação': detail.id, 'Data / hora': detail.date, Tipo: detail.type,
     Modalidade: detail.mode, Bandeira: item.bandeira, 'Valor bruto': detail.gross,
     'Taxa aplicada': detail.fee, 'Valor líquido': detail.net
   };
+  if (item.estornada) fields.Situação = 'Estornada';
+  if (item.estorno_de_id) fields['Venda original'] = `#${item.estorno_de_id}`;
   $('#receipt-details').replaceChildren(...Object.entries(fields).map(([label, value]) => {
     const row = node('div', undefined, label === 'Valor líquido' ? 'amount-total' : undefined);
     row.append(node('dt', label), node('dd', value));
     return row;
   }));
-  $('#receipt-dialog').showModal();
+}
+
+function openReceipt(item, detail) {
+  $('#receipt-error').textContent = '';
+  renderReceipt(item, detail);
+  receipt.showModal();
 }
 
 function renderStatement() {
@@ -46,10 +61,11 @@ function renderStatement() {
     const trigger = node('button', undefined, 'receipt-trigger');
     trigger.type = 'button';
     trigger.setAttribute('aria-label', `Comprovante: ${detail.type} ${detail.id}`);
-    const icon = node('i', undefined, `ph ${item.tipo === 'saque' ? 'ph-arrow-up-right' : item.modalidade === 'pix' ? 'ph-qr-code' : 'ph-credit-card'}`);
+    const icon = node('i', undefined, `ph ${item.estorno_de_id ? 'ph-arrow-u-up-left' : item.tipo === 'saque' ? 'ph-arrow-up-right' : item.modalidade === 'pix' ? 'ph-qr-code' : 'ph-credit-card'}`);
     icon.setAttribute('aria-hidden', 'true');
     trigger.append(icon, document.createTextNode(detail.type));
     type.append(trigger);
+    if (item.estornada) type.append(document.createTextNode(' '), node('span', 'Estornada', 'badge'));
     if (item.tipo === 'saque') type.append(node('small', item.descricao));
     row.append(node('td', detail.date), type, node('td', detail.mode), node('td', item.bandeira),
       node('td', detail.gross), node('td', detail.fee),
@@ -73,7 +89,7 @@ function renderChart() {
     days.set(shortDate.format(day), 0);
   }
   for (const item of transactions) {
-    if (item.tipo !== 'venda') continue;
+    if (item.tipo !== 'venda' || item.estornada) continue;
     const date = new Date(item.created_at);
     const key = shortDate.format(date);
     if (date >= first && days.has(key)) days.set(key, days.get(key) + Math.round(item.valor_bruto * 100));
@@ -113,8 +129,9 @@ function renderAccount(summary) {
   balance = saldo_atual;
   renderBalance();
   for (const [key, value] of Object.entries(totals)) document.getElementById(key).textContent = formatBRL(value);
-  const withdrawals = transactions.filter(({ tipo }) => tipo === 'saque').length;
-  $('#sales-count').textContent = `${transactions.length - withdrawals} vendas`;
+  const withdrawals = transactions.filter(({ tipo, estorno_de_id }) => tipo === 'saque' && !estorno_de_id).length;
+  const sales = transactions.filter(({ tipo, estornada }) => tipo === 'venda' && !estornada).length;
+  $('#sales-count').textContent = `${sales} vendas`;
   $('#withdrawal-count').textContent = `${withdrawals} saques`;
   const share = (value) => totals.total_bruto ? `${formatPercent(value / totals.total_bruto * 100)} do bruto` : 'Sem vendas';
   $('#fee-ratio').textContent = share(totals.total_taxas);
@@ -124,7 +141,10 @@ function renderAccount(summary) {
 }
 
 function renderMachines(pedidos) {
+  machines = pedidos;
   const select = sale.elements.maquininha_id;
+  const selected = select.value;
+  select.options.length = 1;
   const cards = pedidos.map((pedido) => {
     select.add(new Option(`${pedido.modelo} · ${pedido.protocolo}`, pedido.id));
     const card = node('article');
@@ -133,6 +153,7 @@ function renderMachines(pedidos) {
       node('p', pedido.endereco_entrega, 'muted'), node('span', pedido.status, `badge ${status}`));
     return card;
   });
+  if (pedidos.some(({ id }) => String(id) === selected)) select.value = selected;
   $('#machine-list').replaceChildren(...cards);
   $('#machines-empty').hidden = cards.length > 0;
 }
@@ -157,6 +178,69 @@ function handleError(error, field) {
   field.textContent = error.message;
   showToast(error.message, 'error');
 }
+
+$('#export-statement').addEventListener('click', () => {
+  const rows = filterStatement(transactions, filter, search);
+  const url = URL.createObjectURL(new Blob([statementCsv(rows)], { type: 'text/csv;charset=utf-8' }));
+  const link = node('a');
+  link.href = url;
+  link.download = 'soft-bank-extrato.csv';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(rows.length ? 'Extrato exportado em CSV.' : 'CSV exportado sem transações para os filtros atuais.');
+});
+
+refundButton.addEventListener('click', async () => {
+  const item = receiptItem;
+  if (refundButton.disabled || !item || item.tipo !== 'venda' || item.estornada) return;
+  if (!window.confirm(`Estornar a venda #${item.id}? ${formatBRL(item.valor_liquido)} será debitado do saldo.`)) return;
+  refundButton.disabled = true;
+  $('#receipt-error').textContent = '';
+  try {
+    const { venda, estorno, resumo } = await apiRequest(`/transacoes/${item.id}/estornar`, { method: 'POST' });
+    if (receiptItem.id === item.id && receipt.open) {
+      receipt.querySelector('[autofocus]').focus();
+      renderReceipt(venda, describeMovement(venda));
+    }
+    transactions = [estorno, ...transactions.filter(({ id }) => id !== estorno.id)
+      .map((current) => current.id === venda.id ? venda : current)];
+    renderAccount(resumo);
+    showToast('Venda estornada.');
+  } catch (error) {
+    handleError(error, $('#receipt-error'));
+  } finally {
+    refundButton.disabled = false;
+  }
+});
+
+$('#open-machine-order').addEventListener('click', () => {
+  $('#machine-order-error').textContent = '';
+  machineDialog.showModal();
+});
+$('#close-machine-order').addEventListener('click', () => machineDialog.close());
+machineForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const submit = machineForm.querySelector('[type="submit"]');
+  if (submit.disabled) return;
+  submit.disabled = true;
+  const errorField = $('#machine-order-error');
+  errorField.textContent = '';
+  const body = Object.fromEntries(new FormData(machineForm));
+  if (!body.endereco_entrega.trim()) delete body.endereco_entrega;
+  try {
+    const { pedido, protocolo } = await apiRequest('/pedidos/adicional', { method: 'POST', body });
+    renderMachines([pedido, ...machines]);
+    machineForm.reset();
+    machineDialog.close();
+    showToast(`Pedido confirmado: ${protocolo}.`);
+  } catch (error) {
+    handleError(error, errorField);
+  } finally {
+    submit.disabled = false;
+  }
+});
 
 async function refreshStatement() {
   const { transacoes, resumo } = await apiRequest('/transacoes');

@@ -25,9 +25,11 @@ function criarRotasApi(db, jwtSecret) {
   router.post('/auth/login', exigirObjeto, auth.login);
   router.get('/auth/me', autenticado, auth.me);
   router.post('/pedidos', exigirObjeto, pedidos.criar);
+  router.post('/pedidos/adicional', autenticado, exigirObjeto, pedidos.criarAdicional);
   router.get('/pedidos', autenticado, pedidos.listar);
   router.get('/transacoes', autenticado, transacoes.listar);
   router.post('/transacoes', autenticado, exigirObjeto, transacoes.criar);
+  router.post('/transacoes/:id/estornar', autenticado, transacoes.estornar);
   router.get('/saques', autenticado, saques.listar);
   router.post('/saques', autenticado, exigirObjeto, saques.criar);
   router.use((req, res) => res.status(404).json({ mensagem: 'Rota da API não encontrada.' }));

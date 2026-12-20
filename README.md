@@ -161,7 +161,14 @@ Envie requisições com corpo em JSON. Para rotas protegidas, use
 | `GET /api/auth/me` | Sim | Conta autenticada e saldo atual. |
 | `POST /api/pedidos` | Não | `nome`, `documento`, `email`, `telefone`, `modelo`, `endereco`, `senha`; retorna protocolo, pedido, cliente e token. |
 | `GET /api/pedidos` | Sim | Maquininhas vinculadas, protocolos e status de entrega. |
+| `POST /api/pedidos/adicional` | Sim | `modelo` e `endereco_entrega` opcional (usa o cadastro se omitido); retorna protocolo e pedido. |
 | `GET /api/transacoes` | Sim | Extrato e resumo da conta. Aceita filtro opcional `?modalidade=`. |
 | `POST /api/transacoes` | Sim | `valor_bruto`, `modalidade`, `bandeira`, `parcelas` (obrigatório para parcelado) e `maquininha_id` opcional; retorna transação e saldo. |
+| `POST /api/transacoes/:id/estornar` | Sim | Estorna uma venda da conta uma única vez, se houver saldo para debitar o valor líquido. Retorna a venda, o estorno, o saldo e o resumo atualizado. |
 | `POST /api/saques` | Sim | `chave_pix`, `valor`, `tipo_chave` e `descricao` opcionais; retorna saque, transação e saldo. |
 | `GET /api/saques` | Sim | Saques simulados da conta. |
+
+No extrato do painel, **Exportar CSV** baixa apenas as movimentações que correspondem
+aos filtros e à busca atuais, em UTF-8 com BOM e separador `;` para o Excel em português.
+O estorno mantém a venda original marcada no extrato e registra uma saída separada.
+Vendas estornadas não entram nos totais de vendas e taxas; estornos não contam como saques Pix.
